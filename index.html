@@ -609,6 +609,31 @@ body.avs-circle .mecard .meav{border-radius:50%}
 .carddock .dockc:active{background:rgba(240,243,247,.95)}
 .carddock.dm{max-height:none}
 .ltnote{font-size:11.5px;line-height:1.5;color:#9A8F7C;background:#FBF6EA;border-radius:9px;padding:6px 9px;margin:0 0 8px}
+/* 梦角视角：整个界面都在崩 */
+@keyframes mjdrift{0%{transform:translate(-5.4px,3.6px) rotate(-.82deg)}50%{transform:translate(5px,-3.2px) rotate(.72deg)}100%{transform:translate(-3.2px,4.6px) rotate(-.56deg)}}
+/* 整页容器不再逐帧动：全屏层每帧重绘是最贵的一项，且会带着顶栏一起偏 */
+.view.mjbias{animation:none;will-change:auto}
+@keyframes mjdrift2{0%{transform:translate(-5.4px,3.4px) rotate(-.76deg)}50%{transform:translate(5px,-3.2px) rotate(.68deg)}100%{transform:translate(-3.4px,4.4px) rotate(-.52deg)}}
+@keyframes mjfloat{
+  0%{transform:translate3d(var(--mjx1,0px),var(--mjy1,0px),0) rotate(var(--mjr1,0deg))}
+  25%{transform:translate3d(var(--mjx2,0px),var(--mjy2,0px),0) rotate(var(--mjr2,0deg))}
+  50%{transform:translate3d(var(--mjx3,0px),var(--mjy3,0px),0) rotate(var(--mjr3,0deg))}
+  75%{transform:translate3d(var(--mjx4,0px),var(--mjy4,0px),0) rotate(var(--mjr4,0deg))}
+  100%{transform:translate3d(var(--mjx1,0px),var(--mjy1,0px),0) rotate(var(--mjr1,0deg))}
+}
+[data-mj]{animation:mjfloat var(--mjd,6s) ease-in-out infinite}
+.mjbias *,.mjbias{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.mjbias .topbar,.mjbias .viewpill,.mjbias .chat-head,.mjbias .chat-head *{transform:none!important;filter:none!important;clip-path:none!important;animation:none!important}
+.mjaskmask{position:fixed;inset:0;z-index:9990;background:rgba(30,26,22,.38);display:flex;align-items:center;justify-content:center;padding:28px;animation:mjaskin .18s ease}
+@keyframes mjaskin{from{opacity:0}to{opacity:1}}
+.mjaskbox{width:100%;max-width:300px;background:#fffaf2;border-radius:20px;padding:18px 16px 14px;box-shadow:0 18px 44px rgba(60,40,20,.22);text-align:center}
+.mjasktt{font-size:15px;font-weight:700;color:#4a4137;line-height:1.5;margin-bottom:13px}
+.mjaskb{display:block;width:100%;margin-bottom:9px;padding:12px 12px;border:1px solid #efe2cd;border-radius:14px;background:#fff;text-align:left}
+.mjaskb:last-child{margin-bottom:2px}
+.mjaskb b{display:block;font-size:14.5px;color:#3f3830;font-weight:700}
+.mjaskb span{display:block;font-size:11.5px;color:#9a8f80;margin-top:3px}
+.mjaskb:active{background:#fdf3e3}
+.mvwrap.mjbias,#ltPage.mjbias,#pvPage.mjbias,#sheet.mjbias{animation:none;will-change:auto}
 #v-chat{position:relative}
 .dmfull{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:5;overflow:hidden;display:none}
 .dmfull.on{display:block}
@@ -1040,7 +1065,7 @@ body.rd-off .rdmark{display:none}
     <div class="block">
       <div class="item" onclick="resetAll()"><div class="ic" data-ic="reset"></div><div class="tx"><b>重置全部数据</b><span>清空会话、字卡与设置</span></div><div class="ar">›</div></div>
     </div>
-    <div class="hint" style="margin:14px 22px">Mirror 0.2.38 · 2026-12-17<br>所有内容本地存放，不上传。</div>
+    <div class="hint" style="margin:14px 22px">Mirror 0.2.53 · 2026-12-17<br>所有内容本地存放，不上传。</div>
   </div>
 
   <!-- 我的 -->
@@ -1176,7 +1201,7 @@ body.rd-off .rdmark{display:none}
     <div class="sp-foot">
       <button type="button" class="sp-btn" id="spBtn">我已满 18 周岁，进入 Mirror</button>
       <div class="sp-tip">继续即表示你已阅读并同意以上内容</div>
-      <div class="sp-ver">v0.2.38 · 2026-12-17</div>
+      <div class="sp-ver">v0.2.53 · 2026-12-17</div>
     </div>
   </div>
 </div>
@@ -1725,13 +1750,30 @@ function applyMode(){
   document.body.classList.toggle("mode-normal", normal);
 }
 function toggleView(){
-  S.view = S.view==="her" ? "him" : "her";
-  save(); applyView(true);
+  if(S.view==="him"){ S.view="her"; save(); applyView(true); return; }   // 回梦女视角：直接切，不打扰
+  askViewStyle();                                                       // 进梦角视角：先问要哪种
+}
+function askViewStyle(){
+  if(document.getElementById("mjAsk")) return;
+  const d=document.createElement("div");
+  d.id="mjAsk"; d.className="mjaskmask";
+  d.innerHTML='<div class="mjaskbox"><div class="mjasktt">看模拟视角还是规整视角？</div>'+
+    '<button class="mjaskb" data-k="soft"><b>模拟视角</b><span>所有东西都可能乱飘</span></button>'+
+    '<button class="mjaskb" data-k="tidy"><b>规整视角</b><span>只换视角，东西都在原位</span></button></div>';
+  document.body.appendChild(d);
+  d.addEventListener("click",function(ev){
+    const b=ev.target.closest ? ev.target.closest(".mjaskb") : null;
+    if(!b){ if(ev.target===d) d.remove(); return; }
+    S.mjSoft = b.getAttribute("data-k")==="soft";
+    d.remove();
+    S.view="him"; save(); applyView(true);
+  });
 }
 function applyView(anim){
   applyMode();
   bgCacheReset();
   document.body.classList.toggle("him", S.view==="him");
+  try{ if(window.__mjHook) window.__mjHook(S.view==="him"); }catch(e){}
   applyBg();
   document.getElementById("viewLabel").textContent = S.view==="her" ? "梦女视角" : "梦角视角";
   if(curRole) refreshChatHead();
@@ -2212,6 +2254,139 @@ function autoHerBurst(){
   };
   step();
 }
+/* ================= 梦角视角：整个界面乱飘 ================= */
+let mjOn=false, mjBeatT=null, mjRollT=null, mjLvl=4;
+const MJ_JUNK="口目田日曰凹凸且一二三丨丶丿乙了亅乚目回";
+const MJ_SEL="div,span,img,button,b,em,i,p,li";
+function mjVisible(el){
+  if(!el||!el.isConnected) return false;
+  const tg=el.tagName;
+  if(tg!=="IMG" && tg!=="BUTTON" && el.children.length>5) return false;
+  if(el.closest("#dmLayer,#toast,#tut,#splash,.recwrap,#sheet .maskbody")) return false;
+  const rc=el.getBoundingClientRect();
+  if(rc.width<12||rc.height<11) return false;
+  if(rc.height>innerHeight*0.9||rc.width>innerWidth*1.02) return false;
+  if(rc.bottom<0||rc.top>innerHeight-4) return false;
+  return true;
+}
+function mjJunk(el){
+  if(el.children.length) return;
+  const t=el.textContent||"";
+  if(t.length<2||t.length>60) return;
+  const i=1+Math.floor(Math.random()*(t.length-1));
+  const c=MJ_JUNK.charAt(Math.floor(Math.random()*MJ_JUNK.length));
+  const bad=t.slice(0,i)+c+t.slice(i+1);
+  el.setAttribute("data-mjtext", t);
+  el.textContent=bad;
+  setTimeout(function(){
+    if(!el.isConnected) return;
+    if(el.getAttribute("data-mjtext")!==t) return;
+    if(el.textContent!==bad) { el.removeAttribute("data-mjtext"); return; }
+    el.textContent=t; el.removeAttribute("data-mjtext");
+  }, 420+Math.random()*520);
+}
+let mjDone=new Set();
+function mjBeat(){
+  if(!mjOn||S.view!=="him"||document.hidden) return;
+  // 铺满了就彻底停手，只让 GPU 去动；顺便把被重新渲染掉的旧节点从名单里剔掉
+  let live=0;
+  mjDone.forEach(function(e){
+    const v = e.closest ? e.closest(".view") : null;
+    const live_ = e.isConnected && (!v || v.classList.contains("active"));   // 换页后旧页的元素不算数
+    if(live_) live++; else mjDone.delete(e);
+  });
+  if(live >= (mjLvl>=3?46:28)) return;
+  const seats=[];
+  document.querySelectorAll(".view.active").forEach(function(root){
+    const els=root.querySelectorAll(MJ_SEL);
+    for(let k=0;k<els.length;k++){
+      const e=els[k];
+      if(e.id==="dmLayer"||e.id==="sheet"||e.classList.contains("mask")) continue;
+      if(e.classList.contains("topbar")||e.classList.contains("viewpill")||e.classList.contains("chat-head")||e.closest(".topbar")||e.closest(".chat-head")) continue;   // 顶栏、聊天页返回键保持原位
+      seats.push(e);
+    }
+  });
+  const extra=[document.getElementById("mvPage"),document.getElementById("ltPage"),
+               document.getElementById("pvPage"),document.getElementById("sheet"),document.getElementById("lotPage")];
+  extra.forEach(function(root){
+    if(!root) return;
+    if(!(root.classList.contains("on")||root.classList.contains("show"))) return;
+    const els=root.querySelectorAll(MJ_SEL);
+    for(let k=0;k<els.length;k++){
+      const e=els[k];
+      if(e.id==="sheet"||e.classList.contains("mask")) continue;
+      if(e.classList.contains("topbar")||e.classList.contains("viewpill")||e.classList.contains("chat-head")||e.closest(".topbar")||e.closest(".chat-head")) continue;
+      seats.push(e);
+    }
+  });
+  if(!seats.length) return;
+  const heavy = mjLvl>=3;
+  const K = heavy?2.7:1.1;                       // 乱度系数（已按"轻一半"下调）
+  const MAX = heavy?46:28;                       // 同时乱的最大数量
+  let applied=0;
+  // 打乱
+  for(let i=seats.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=seats[i]; seats[i]=seats[j]; seats[j]=t; }
+  for(let k=0;k<seats.length && applied<MAX;k++){
+    const el=seats[k];
+    if(!mjVisible(el)) continue;
+    if(mjDone.has(el)) continue;                 // 一直在漂的元素不再重设，避免动画被重启
+    applied++;
+    // 不设统一区间：每个元素自己抽一条半径，0.3~1 倍之间随机，最远到 ±260/±210
+    const RX=260, RY=210, RR=20;
+    const reach=0.3+Math.random()*0.7;            // 每个元素够得着的距离都不一样
+    el.setAttribute("data-mj","1");
+    mjDone.add(el);
+    for(let q=1;q<=4;q++){
+      const ang=Math.random()*Math.PI*2;
+      const d=reach*(0.35+Math.random()*0.95);    // 同一元素每段也不一样长
+      el.style.setProperty("--mjx"+q,(Math.cos(ang)*RX*d).toFixed(1)+"px");
+      el.style.setProperty("--mjy"+q,(Math.sin(ang)*RY*d).toFixed(1)+"px");
+      el.style.setProperty("--mjr"+q,((Math.random()*2-1)*RR*d).toFixed(1)+"deg");
+    }
+    el.style.setProperty("--mjd",(6.4+Math.random()*4.2).toFixed(1)+"s");
+    el.style.transition="none";
+    el.style.filter=""; el.style.clipPath="";   // 不再每帧算模糊/缺角，改用透明度制造虚化感
+    if(mjLvl>=4 && Math.random()<(heavy?0.28:0.12)) mjJunk(el);
+  }
+}
+function mjReroll(){
+  if(!mjOn) return;
+  mjLvl = Math.random()<0.72 ? (3+Math.floor(Math.random()*2)) : (1+Math.floor(Math.random()*2));
+}
+function mjChaosOn(){
+  if(mjOn) return;
+  mjOn=true;
+  mjDone=new Set();
+  mjReroll();
+  document.querySelectorAll(".view,.mvwrap,#ltPage,#pvPage,#sheet").forEach(function(v){ v.classList.add("mjbias"); });
+  mjBeat();
+  mjBeatT=setInterval(mjBeat, 480);
+  mjRollT=setInterval(mjReroll, 8000);
+}
+function mjChaosOff(){
+  mjOn=false;
+  clearInterval(mjBeatT); mjBeatT=null;
+  clearInterval(mjRollT); mjRollT=null;
+  document.querySelectorAll(".view,.mvwrap,#ltPage,#pvPage,#sheet").forEach(function(v){ v.classList.remove("mjbias"); });
+  mjDone=new Set();
+  document.querySelectorAll("[data-mj]").forEach(function(e){
+    e.style.transform=""; e.style.filter=""; e.style.clipPath="";
+    (function(){const ks=["--mjd"];for(let q=1;q<=4;q++){ks.push("--mjx"+q,"--mjy"+q,"--mjr"+q);}ks.forEach(function(k){ e.style.removeProperty(k); });})();
+    e.style.transition=""; e.removeAttribute("data-mj");
+  });
+  // 切回来立刻把被打乱的文字还原，不留错字
+  document.querySelectorAll("[data-mjtext]").forEach(function(e){
+    e.textContent=e.getAttribute("data-mjtext"); e.removeAttribute("data-mjtext");
+  });
+}
+function mjWant(){
+  return !!(typeof S!=="undefined" && S && S.view==="him" && S.mjSoft===true);   // 只有"模拟视角"才乱
+}
+window.__mjHook=function(){
+  if(mjWant()){ if(!mjOn) mjChaosOn(); }
+  else if(mjOn) mjChaosOff();
+};
+setInterval(function(){ try{ window.__mjHook(); if(mjOn) mjBeat(); }catch(e){} }, 560);
 /* ================= 反向字卡模式：规则全归梦角 ================= */
 function revMode(){ return !!(S.settings && S.settings.mode==="reverse"); }
 function proCfg(){
