@@ -781,6 +781,17 @@ body.rd-off .rdmark{display:none}
 .sp-btn:active{transform:translateY(1px)}
 .sp-ver{text-align:center;font-size:10px;color:rgba(20,24,30,.34);margin-top:6px;letter-spacing:.3px}
 .sp-tip{margin-top:9px;text-align:center;font-size:10.5px;color:#9CA2AB;letter-spacing:.3px}
+/* 新手引导：一次性的小卡片，点一下就没了，不常驻 */
+#tut{position:fixed;inset:0;z-index:130;display:none;align-items:center;justify-content:center;padding:22px;
+  background:rgba(248,249,251,.88);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
+#tut.on{display:flex}
+.tutcard{width:100%;max-width:320px;background:#fff;border-radius:24px;padding:20px 20px 18px;
+  box-shadow:0 20px 60px rgba(20,24,30,.16);text-align:center}
+.tuth{font-size:16px;font-weight:600;color:var(--txt);margin-bottom:12px}
+.tutp{font-size:13.5px;line-height:1.85;color:var(--sub);text-align:left;max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.tutp b{color:var(--txt);font-weight:600}
+.tutbtn{margin-top:16px;width:100%;height:42px;border:none;border-radius:14px;font-size:14px;font-weight:600;
+  cursor:pointer;background:var(--pri);color:#fff;box-shadow:0 8px 20px rgba(20,24,30,.16)}
 </style>
 <style id="skinCSS"></style>
 <style id="hisSkinCSS"></style>
@@ -833,6 +844,7 @@ body.rd-off .rdmark{display:none}
     <div class="topbar"><div class="brand">设置<small>SETTINGS</small></div><div class="iconbtn" onclick="doBackup()"><span data-ic="backup" data-ic-size="18"></span></div></div>
     <div class="block">
       <div class="item" onclick="openMode()"><div class="ic" data-ic="swap"></div><div class="tx"><b>模式</b><span id="modeStat">反向字卡模式</span></div><div class="ar">›</div></div>
+      <div class="item" onclick="openTut()"><div class="ic" data-ic="bot"></div><div class="tx"><b>新手教程</b><span>再看一遍怎么用</span></div><div class="ar">›</div></div>
       <div class="item" onclick="openBackup()"><div class="ic" data-ic="backup"></div><div class="tx"><b>备份与恢复</b><span>导出全部数据 / 导入备份（支持渡念）</span></div><div class="ar">›</div></div>
       <div class="item" onclick="cleanImages()"><div class="ic" data-ic="clean"></div><div class="tx"><b>清理无引用图片</b><span id="imgStat">图库 0 张 · 没有重复副本</span></div><div class="ar">›</div></div>
       <div class="item" onclick="toggleBeautyRoot()"><div class="ic" data-ic="palette"></div><div class="tx"><b>美化</b><span>气泡 · 字体 · 背景 · 显示</span></div><div class="ar" id="ar_root">›</div></div>
@@ -852,7 +864,7 @@ body.rd-off .rdmark{display:none}
     <div class="block">
       <div class="item" onclick="resetAll()"><div class="ic" data-ic="reset"></div><div class="tx"><b>重置全部数据</b><span>清空会话、字卡与设置</span></div><div class="ar">›</div></div>
     </div>
-    <div class="hint" style="margin:14px 22px">Mirror 0.2.21 · 2026-12-17<br>所有内容本地存放，不上传。</div>
+    <div class="hint" style="margin:14px 22px">Mirror 0.2.24 · 2026-12-17<br>所有内容本地存放，不上传。</div>
   </div>
 
   <!-- 我的 -->
@@ -887,6 +899,18 @@ body.rd-off .rdmark{display:none}
 </div>
 
 
+<div id="tut">
+  <div class="tutcard">
+    <div class="tuth">先看四件事</div>
+    <div class="tutp">
+      <b>① 首页点角色就聊天</b><br>直接打字，或者从下面挑字卡发。<br><br>
+      <b>② 左上角换视角</b><br>「梦女视角」是你说话；「梦角视角」是站在他那边看，只能看不能发。<br><br>
+      <b>③ 两种模式</b><br>正常字卡模式：你自由说话，他正常回。<br>反向字卡模式：主动权在他手里，你只能挑字卡，能发几条、什么时候发由他定。<br>切换在「设置 → 模式」。<br><br>
+      <b>④ 其他设置都在「我的」</b><br>字卡、表情包、气泡、字体大小都能改。
+    </div>
+    <button class="tutbtn" onclick="closeTut()">知道了</button>
+  </div>
+</div>
 <div id="splash">
   <div class="sp-card">
     <div class="sp-head">
@@ -910,7 +934,7 @@ body.rd-off .rdmark{display:none}
     <div class="sp-foot">
       <button type="button" class="sp-btn" id="spBtn">我已满 18 周岁，进入 Mirror</button>
       <div class="sp-tip">继续即表示你已阅读并同意以上内容</div>
-      <div class="sp-ver">v0.2.21 · 2026-12-17</div>
+      <div class="sp-ver">v0.2.24 · 2026-12-17</div>
     </div>
   </div>
 </div>
@@ -1312,7 +1336,7 @@ function normalize(o){
   if(!o.settings.combinePunct || typeof o.settings.combinePunct!=="object")
     o.settings.combinePunct = {space:1,dou:1,per:0,ex:1,q:1,el:1};
   if(!Array.isArray(o.choiceHistory)) o.choiceHistory = [];
-  if(o.settings.mode==null) o.settings.mode = "reverse";
+  if(o.settings.mode==null) o.settings.mode = "normal";
   if(o.settings.avatarShape==null) o.settings.avatarShape = "square";
   if(o.settings.tsPos==null) o.settings.tsPos = "bubble";
   if(o.settings.readShow==null) o.settings.readShow = false;
@@ -1401,7 +1425,7 @@ function blankState(){
                combineOn:false, combineMin:2, combineMax:4,
                combinePunct:{space:1,dou:1,per:0,ex:1,q:1,el:1}, stickChance:0.18, emojiChance:0.12, idleCards:[],
                avatarShape:"square", tsPos:"bubble", readShow:false, bubbleSkin:"fxzk", customBubbleCss:"",
-               mode:"reverse", pNormal:20, pDist:20, pPart:20, pLost:20, pCut:20, pQuad:true, pFive:true,
+               mode:"normal", pNormal:20, pDist:20, pPart:20, pLost:20, pCut:20, pQuad:true, pFive:true,
                proact:{card:70,stk:20,call:10}, proCfg:{allow:true,min:1,max:3,wMin:10,wMax:60}, idle:12, sysGap:26,
                pushOn:true, pushMin:60, pushMax:180, theme:"#6B7482", bg:null, bgHome:null, bgChat:null,
                emojis:EMOJI_DEFAULT.join(""), emojiSeedCleared:true },
@@ -6187,7 +6211,7 @@ function refreshMine(){
   });
 }
 function openMode(){
-  const cur=S.settings.mode||"reverse";
+  const cur=S.settings.mode||"normal";
   openSheet('<h3>模式</h3>'+
     '<div class="hint">正常模式：直接打字聊天。反向字卡模式：主动权在梦角，你挑字卡、按概率送达。</div>'+
     '<div class="opt '+(cur==="normal"?"on":"")+'" onclick="setMode(\'normal\')">正常模式<span>'+(cur==="normal"?"✓":"")+'</span></div>'+
@@ -6211,6 +6235,20 @@ function refreshSettings(){
 }
 
 /* ---------------- 开屏免责 ---------------- */
+/* ---------------- 新手引导（只弹一次，点掉就没了） ---------------- */
+function openTut(){
+  const el=document.getElementById("tut"); if(!el) return;
+  el.classList.add("on");
+}
+function closeTut(){
+  const el=document.getElementById("tut"); if(!el) return;
+  el.classList.remove("on");
+  try{ S.settings.tutDone=true; save(); }catch(e){}
+}
+function maybeShowTut(){
+  try{ if(!S.settings || S.settings.tutDone) return; }catch(e){ return; }
+  setTimeout(function(){ try{ openTut(); }catch(e){} }, 300);
+}
 function maybeShowSplash(){ if(!S.settings.ageOk) openSplash(false); }
 function openSplash(review){
   const el=document.getElementById("splash"); if(!el) return;
@@ -6233,6 +6271,7 @@ function acceptSplash(){
     save();
     renderHome(); refreshMine();
   }catch(e){}
+  maybeShowTut();
 }
 function bindSplash(){
   const el=document.getElementById("splash"), b=document.getElementById("spBtn");
@@ -6249,6 +6288,8 @@ function bindSplash(){
   S = await loadState();
   const _sh=document.getElementById("sheet"); if(_sh) _sh.addEventListener("scroll", onCardScroll, {passive:true});
   if(!S.settings.sticks || !S.settings.sticks.length) S.settings.sticks = STICK_DEF.slice();
+  // 默认改成正常模式：已有数据也迁一次，反向字卡模式要自己到设置里切
+  if(!S.settings.normDefault){ S.settings.normDefault=1; if(S.settings.mode!=="normal"){ S.settings.mode="normal"; save(); } }
   if(S.settings.mode==="reverse" && !S.settings.mjRolled) mjRollRules(false);
   applyView(false);
   applyMode();
