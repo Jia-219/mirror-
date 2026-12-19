@@ -337,6 +337,13 @@ body.mode-normal .viewpill,
 /* 梦角视角：不蒙黑之后，浮在壁纸上的淡字改成小胶囊，任何壁纸都看得清 */
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .sheet h3{margin:2px 0 12px;font-size:15px}
+.sheet .frow{display:flex;gap:8px}
+.sheet .frow .opt{flex:1;margin:0;justify-content:center;gap:4px;padding:12px 4px;font-size:12.5px}
+.sheet .frow .opt span{font-size:12px}
+.sheet .opt.danger{color:#C8323F}
+.sheet .opt.danger span{color:#C8323F;opacity:.62;font-size:11.5px}
+.sheet .secttl{margin:15px 0 7px;font-size:12.5px;font-weight:700;display:flex;align-items:baseline;gap:7px}
+.sheet .secttl:first-of-type{margin-top:10px}
 .sheet .opt{padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.46);border:1px solid rgba(255,255,255,.85);margin-bottom:8px;font-size:13.5px;display:flex;justify-content:space-between;cursor:pointer;
   backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
   box-shadow:0 6px 18px rgba(22,28,36,.06), inset 0 1px 0 rgba(255,255,255,.95)}
@@ -802,6 +809,7 @@ body.rd-off .rdmark{display:none}
 .sp-sub{margin-top:6px;font-size:10.5px;letter-spacing:2.2px;color:#949BA5}
 .sp-body{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 22px 30px;
   font-size:13.5px;line-height:1.82;color:#585F69}
+.sp-body{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px)}
 .sp-body p{margin:0 0 10px}
 .sp-body b{color:#2E333A;font-weight:650}
 .sp-k{display:inline-block;font-size:11px;padding:1px 8px;border-radius:7px;background:rgba(93,101,114,.11);color:#5D6572;margin-right:5px}
@@ -813,6 +821,10 @@ body.rd-off .rdmark{display:none}
 .sp-btn{width:100%;height:48px;border:0;border-radius:16px;background:linear-gradient(150deg,#6C7480,#454C57);
   color:#fff;font-size:15px;font-weight:600;letter-spacing:.6px;box-shadow:0 10px 22px rgba(69,76,87,.22)}
 .sp-btn:active{transform:translateY(1px)}
+.sp-btn[disabled]{opacity:.42;box-shadow:none;cursor:not-allowed}
+.sp-agree{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.6;color:#565D67;margin:2px 2px 11px;cursor:pointer;user-select:none}
+.sp-agree input{width:17px;height:17px;margin:2px 0 0;flex:0 0 auto;accent-color:#4B5361}
+.sp-red{color:#C8323F}
 .sp-ver{text-align:center;font-size:10px;color:rgba(20,24,30,.34);margin-top:6px;letter-spacing:.3px}
 .sp-tip{margin-top:9px;text-align:center;font-size:10.5px;color:#9CA2AB;letter-spacing:.3px}
 /* 新手引导：一次性的小卡片，点一下就没了，不常驻 */
@@ -1235,7 +1247,7 @@ body.rd-off .rdmark{display:none}
     <div class="block">
       <div class="item" onclick="resetAll()"><div class="ic" data-ic="reset"></div><div class="tx"><b>重置全部数据</b><span>清空会话、字卡与设置</span></div><div class="ar">›</div></div>
     </div>
-    <div class="hint" style="margin:14px 22px">Mirror 0.2.94 · 2026-12-19<br>所有内容本地存放，不上传。</div>
+    <div class="hint" style="margin:14px 22px">Mirror 0.3.08 · 2026-12-19<br>所有内容本地存放，不上传。</div>
   </div>
 
   <!-- 我的 -->
@@ -1356,22 +1368,35 @@ body.rd-off .rdmark{display:none}
       <div class="sp-sub">REVERSE CARD · 仅供娱乐</div>
     </div>
     <div class="sp-body">
-      <div class="sp-warn">本应用仅限已满 <b>18 周岁</b> 的成年人使用。<b>禁止未成年人</b>下载、使用或以任何方式访问。若你未满 18 周岁，请立即关闭并退出。</div>
+      <div class="sp-warn"><b class="sp-red">本应用仅限已满 18 周岁的成年人使用。</b><b class="sp-red">禁止未成年人</b>下载、使用或以任何方式访问。若你未满 18 周岁，请立即关闭并退出。</div>
       <div class="sp-h">两种模式</div>
       <p><span class="sp-k">正常</span>普通的聊天模式。直接打字发给他就好，不用挑字卡，和常见的角色对话一样。</p>
       <p><span class="sp-k">反向</span>只有这个模式里才需要挑字卡，主动权全部交给对方：这一轮能发几条、多久回一次、要不要已读不回、能不能自由打字，都由他那一边定。Mirror 的本意，只是想还原一下 mj 那一侧操作起来有多不容易。</p>
       <div class="sp-h">内容怎么来的</div>
       <p>本应用<b>没有任何内置 AI</b>。屏幕上出现的每一句话、每一张表情包、每一次送达、撤回和已读不回，都是在自己的字卡库和素材里<b>随机抽取、随机生成</b>的，不代表任何真实的人，也不构成任何事实陈述。可能出现前后矛盾、答非所问或令人不适的内容；请注意辨别，不要当真，也不要拿它去判断现实里的人。</p>
+      <p><b class="sp-red">本应用没有任何内置字卡</b>，也不预置任何角色台词。他能说什么，完全取决于<b>你自己导入的字卡</b>——<b class="sp-red">你不导入字卡，他就不会回复</b>。</p>
       <div class="sp-h">Mirror 的初衷</div>
       <p>Mirror 就是镜子的意思：同一个对话，两边看是两副样子，像镜子里外的两个人。</p>
       <p>反向模式本来就是在模仿那种不由自己说了算的感觉——条数被限、话被撤回、等不到回复，这些都是设计的一部分，不是故障。请理解 Mirror 的初衷，不要因此指责创作者。</p>
-      <div class="sp-h">仅供娱乐</div>
-      <p>本应用不代表所有 mj，也不代表任何一种真实的关系模式，不提供心理、情感或医疗建议。角色、字卡与聊天记录只保存在本机浏览器里，不会上传到任何服务器。</p>
+      <div class="sp-h">使用须知与免责</div>
+      <p>· 本应用是<b>个人兴趣作品</b>，按“现状”提供，不承诺一直可用、不出错或不中断，可能随时修改、暂停或下线。</p>
+      <p>· 它<b>不代表所有 mj，也不代表任何一种真实的关系模式</b>，<b>不提供</b>心理、情感、医疗、法律或投资建议，<b>不能替代专业帮助</b>。如果你正处于情绪低落、危机之中，或有伤害自己的念头，请立即联系身边可信任的人、当地急救（如 120）或心理援助热线。</p>
+      <p>· 是否使用、如何使用，以及由此产生的任何决定与后果，<b>由你自行承担</b>。请不要拿应用里的内容去判断或伤害现实中的任何人。</p>
+      <p>· 应用内<b class="sp-red">没有内置字卡</b>：角色、字卡、表情包等素材全部<b>由你自行创建或导入</b>。他能回什么，只取决于你导入了什么；不导入字卡就不会有回复。请确认你拥有所用素材的使用权，不要导入他人隐私或违法内容。</p>
+      <p>· 应用内的角色与对话<b>均为虚构</b>，不影射、不评价任何真实人物，与现实中任何人无关。</p>
+      <p>· 所有数据只保存在<b>本机浏览器</b>，不上传服务器；清除缓存、更换设备或卸载都会丢失，本站不做备份与找回承诺。</p>
+      <p>· 使用过程中如感到不适，请立即停止使用。本声明可能更新，更新后继续使用即视为接受。</p>
+      <div class="sp-h">原创与署名</div>
+      <p>Mirror 原创作者：小红书 <b>@我要学英语</b>（小红书号 4356852316）。</p>
+      <p><b>情绪字卡</b>功能的原创设计：小红书 <b>@言序</b>（小红书号 1842523578）。</p>
+      <p><b>本站完全免费</b>：不卖课、不卖卡、不卖功能，没有任何付费解锁或充值入口，所有内容都只在这里免费使用。<b>仅供娱乐</b>。</p>
+      <p><b class="sp-red">禁止商用</b>。请勿转卖、二次售卖、付费分发或任何形式商业使用，也请不要抹掉作者署名。</p>
     </div>
     <div class="sp-foot">
-      <button type="button" class="sp-btn" id="spBtn">我已满 18 周岁，进入 Mirror</button>
-      <div class="sp-tip">继续即表示你已阅读并同意以上内容</div>
-      <div class="sp-ver">v0.2.94 · 2026-12-19</div>
+      <label class="sp-agree" id="spAgreeWrap"><input type="checkbox" id="spAgree"><span>我确认<b class="sp-red">已满 18 周岁</b>，并已阅读、同意以上全部内容</span></label>
+      <button type="button" class="sp-btn" id="spBtn" disabled>我已满 18 周岁，进入 Mirror</button>
+      <div class="sp-tip">需先勾选上方确认，才能进入</div>
+      <div class="sp-ver">v0.3.08 · 2026-12-19</div>
     </div>
   </div>
 </div>
@@ -1558,6 +1583,10 @@ function openMsgMenu(id){
     ["recall","撤回","recallMsg()"],
     ["trash","删除","delMsg()"]
   ];
+  // 正常字卡模式下，自己发出去的那句可以顺手存成字卡
+  if(m.from==="her" && !revMode() && !m.imgId && !m.shot && String(m.text||"").trim()){
+    items.splice(2,0,["cards","存字卡","saveMsgCard()"]);
+  }
   const box=document.getElementById("ctxbox");
   box.innerHTML=items.map(it=>
     '<div class="ctxi'+(it[2]==="delMsg()"?" danger":"")+'" onclick="'+it[2]+'"><em>'+ic(it[0],21)+'</em>'+it[1]+'</div>'
@@ -1568,6 +1597,15 @@ function closeCtx(){ document.getElementById("ctxmask").classList.remove("show")
 function ctxMsg(){
   if(!_ctxMsgId || !curRole) return null;
   return threadOf(curRole).find(x=>x.id===_ctxMsgId) || null;
+}
+function saveMsgCard(){
+  const m=ctxMsg(); closeCtx(); if(!m) return;
+  const t=String(m.text||"").trim();
+  if(!t){ toast("这条没有文字"); return; }
+  const arr=libArr();
+  if(arr.some(c=>String((c&&c.t)||"").trim()===t)){ toast("字卡库里已经有这句了"); return; }
+  arr.push({t:t, g:"通用"});
+  save(); toast("已存进字卡库");
 }
 function copyMsg(){
   const m=ctxMsg(); closeCtx(); if(!m) return;
@@ -3498,6 +3536,7 @@ function hisCountThisRound(rid){
 }
 function hisReply(src){
   if(!curRole) return;
+  const _th0=threadOf(curRole);        // 记住这一轮算给哪个消息列表（清空聊天记录会换掉它）
   if(!S.settings.replyOn){ hideTyping(); return; }   // 关掉自动回复
   if(!hisPool().length){ hideTyping(); return; }     // 两边都空着，他就不说话
   const rid=curRole;
@@ -3507,6 +3546,7 @@ function hisReply(src){
   if(n<=0){ hideTyping(); return; }
   let i=0;
   const step=()=>{
+    if(threadOf(rid)!==_th0) return;   // 消息列表已经被清空，剩下的就不补发了
     if(i>=n){ hideTyping(); return; }
     const first=(i===0);
     i++;
@@ -4937,15 +4977,23 @@ function shotClock(ts){
 }
 function shotRows(rid, n){
   const th=threadOf(rid).filter(m=>m.type!=="shot" && !m.recalled);
-  const out=[];
-  for(let i=th.length-1;i>=0 && out.length<n;i--){
-    const m=th[i];
-    if(m.type==="pat"||m.type==="hispat"||m.type==="call"||m.type==="choice") continue;
-    const r={from:m.from, text:m.text||"", emoji:m.emoji||"", imgId:m.imgId||"", delivered:m.delivered||"full", shown:m.shown||m.text||""};
-    if(!r.text && !r.emoji && !r.imgId) continue;
-    out.unshift(r);
+  const ok=function(m){
+    if(m.type==="pat"||m.type==="hispat"||m.type==="call"||m.type==="choice") return false;
+    return !!(m.text||m.emoji||m.imgId);
+  };
+  const valid=th.filter(ok);
+  let arr;
+  // 大多数截最近几句，偶尔往前翻，截一段早一点的旧聊天
+  if(valid.length>n+4 && Math.random()<0.42){
+    const hi=valid.length-n;                       // 起点上限（保证往后够 n 条）
+    const st=Math.floor(Math.random()*hi);
+    arr=valid.slice(st, st+n);
+  }else{
+    arr=valid.slice(-n);
   }
-  return out;
+  return arr.map(function(m){
+    return {from:m.from, text:m.text||"", emoji:m.emoji||"", imgId:m.imgId||"", delivered:m.delivered||"full", shown:m.shown||m.text||""};
+  });
 }
 function rulerSnapshot(){
   const st=S.settings, c=proCfg(), h=herPushCfg();
@@ -5304,19 +5352,38 @@ function openChatMenu(){
   const lk=soleLock();
   const begEntry = (lk && chatRole() && lk.by===chatRole().id)
     ? '<div class="opt" onclick="closeSheet();soleBeg()">求他放你走<span>🔒 还剩 '+soleLeftText(lk)+'</span></div>' : '';
+  const actEntry = (revMode() && S.view!=="him")
+    ? '<div class="opt" onclick="closeSheet();openPlea()">提个申请<span>›</span></div>'+
+      '<div class="opt" onclick="closeSheet();openHisJudge()">他怎么看<span>›</span></div>'
+    : '';
   openSheet('<h3>聊天设置</h3>'+
-    '<div class="hint">只影响「'+esc(nm)+'」，每个角色的背景各自独立。</div>'+
-    begEntry+
-    mjEntry+
+    '<div class="hint">只影响「'+esc(nm)+'」，每个角色各自独立。</div>'+
+    ((begEntry||mjEntry||actEntry)?('<div class="secttl">这一轮</div>'+begEntry+mjEntry+actEntry):'')+
+    '<div class="secttl">显示</div>'+
     '<div class="opt" onclick="toggleDual()">双向视角<span>'+(S.dual?"已开 · 点关":"上下分屏，同时看两边")+'</span></div>'+
-    ((revMode() && S.view!=="him")?'<div class="opt" onclick="closeSheet();openPlea()">提个申请<span>›</span></div>':'')+
-    ((revMode() && S.view!=="him")?'<div class="opt" onclick="closeSheet();openHisJudge()">他怎么看<span>›</span></div>':'')+
     '<div class="secttl">聊天背景 <span class="secsub">'+((S.view==="him")?"放两张以上就每次随机换":"点一张就换你这边的")+'</span></div>'+
     bgGrid("chat")+
     '<div class="secttl">筛选消息</div>'+
     (S.view==="him"
       ? '<div class="hint">他的视角看到的本来就是全部</div>'
-      : opts.map(o=>'<div class="opt '+(filterMode===o[0]?"on":"")+'" onclick="setFilter(\''+o[0]+'\')">'+o[1]+'<span>'+(filterMode===o[0]?"✓":"")+'</span></div>').join("")));
+      : '<div class="frow">'+opts.map(o=>'<div class="opt '+(filterMode===o[0]?"on":"")+'" onclick="setFilter(\''+o[0]+'\')">'+o[1]+'<span>'+(filterMode===o[0]?"✓":"")+'</span></div>').join("")+'</div>')+
+    '<div class="secttl">清理</div>'+
+    '<div class="opt danger" onclick="clearCurChat()">清除当前聊天记录<span>只清「'+esc(nm)+'」</span></div>');
+}
+function clearCurChat(){
+  const r=chatRole(); if(!r) return;
+  const nm=(r&&r.name)||"这个聊天";
+  if(!armed("clearchat")){ toast("再点一次：清空「"+nm+"」的全部消息，删了不能恢复"); return; }
+  try{ hpReset(); }catch(e){}
+  try{ clearTimeout(hrTimer); }catch(e){}
+  try{ hrAt=0; }catch(e){}
+  if(S.soleLock && S.soleLock.by===r.id) S.soleLock=null;
+  try{ S._hpPlan=null; window.__hpLastShown=""; window.__hpFireTime=0; window.__hpFireNow=false; }catch(e){}
+  try{ S._hrTot=0; }catch(e){}
+  try{ readNoHold=0; hideTyping(); }catch(e){}
+  S.threads[r.id]=[];
+  save(); closeSheet(); renderChat(true);
+  toast("「"+nm+"」的聊天记录清空了");
 }
 function toggleDual(){
   S.dual=!S.dual; save(); closeSheet();
@@ -6397,6 +6464,13 @@ function renderWcReview(){
       '<button class="btn2" style="flex:1" onclick="wcCancel()">算了，先不入库</button>'+
       '<button style="flex:1.3" onclick="wcCommit()">就这样</button>'+
     '</div>');
+}
+function wcAll(k){
+  if(himRO()) return;
+  if(!_wcItems) return;
+  if(["keep","idle","hers"].indexOf(k)<0) return;
+  _wcItems.forEach(function(x){ x.act=k; });
+  renderWcReview();
 }
 function wcCycle(i){
   if(himRO()) return;
@@ -9108,8 +9182,10 @@ function maybeShowSplash(){ if(!S.settings.ageOk) openSplash(false); }
 function openSplash(review){
   const el=document.getElementById("splash"); if(!el) return;
   el.dataset.review = review ? "1" : "0";
-  const b=document.getElementById("spBtn");
-  if(b) b.textContent = review ? "我已满 18 周岁 · 返回" : "我已满 18 周岁，进入 Mirror";
+  const b=document.getElementById("spBtn"), agreed=document.getElementById("spAgree"), wrap=document.getElementById("spAgreeWrap");
+  if(agreed) agreed.checked=false;
+  if(wrap) wrap.style.display = review ? "none" : "flex";
+  if(b){ b.textContent = review ? "我已满 18 周岁 · 返回" : "我已满 18 周岁，进入 Mirror"; b.disabled = !review; }
   el.style.display="";
   el.classList.add("on");
   const body=el.querySelector(".sp-body"); if(body) body.scrollTop=0;
@@ -9117,6 +9193,8 @@ function openSplash(review){
 function acceptSplash(){
   const el=document.getElementById("splash"); if(!el) return;
   const review = el.dataset.review==="1";
+  const ag=document.getElementById("spAgree");
+  if(!review && ag && !ag.checked){ toast("请先勾选「我已满 18 周岁」"); return; }
   el.classList.remove("on");                 // 先关，后面出错也不会卡在开屏
   el.style.display="none";
   if(review) return;
@@ -9136,6 +9214,11 @@ function bindSplash(){
     el.addEventListener(ev, function(e){ if(hit(e)){ e.preventDefault(); acceptSplash(); } }, {passive:false, capture:true});
   });
   if(b) b.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ acceptSplash(); } });
+  const ag=document.getElementById("spAgree");
+  if(ag) ag.addEventListener("change", function(){
+    const btn=document.getElementById("spBtn");
+    if(btn) btn.disabled = !ag.checked;
+  });
 }
 
 /* ---------------- 初始化 ---------------- */
