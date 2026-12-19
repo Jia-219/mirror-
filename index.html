@@ -153,7 +153,7 @@ body.mode-normal .viewpill,
 .ctline b{display:inline-block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-title span{font-size:10.5px;color:var(--sub);letter-spacing:.5px}
 
-#msglist{flex:1;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:14px}
+.mlist{flex:1;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:14px}
 .timemark{align-self:center;font-size:10px;color:var(--sub);letter-spacing:1.5px;opacity:.75;margin:4px 0 2px}
 .row{display:flex;gap:9px;align-items:flex-start;max-width:100%}
 .row.right{flex-direction:row-reverse}
@@ -591,6 +591,7 @@ body.avs-circle .mecard .meav{border-radius:50%}
 .cdbar .cdb{fill:none;stroke:rgba(120,128,140,.16);stroke-width:3.2}
 .cdbar .cdf{fill:none;stroke:var(--pri);stroke-width:3.2;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
 .cdbar.her .cdf{stroke:rgba(120,128,140,.55)}
+.cdbar.low{top:auto;bottom:calc(126px + env(safe-area-inset-bottom,0px))}
 .cdbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:16px;font-weight:650;color:#4A5060;letter-spacing:-.3px}
 .carddock{display:none;flex-direction:column;max-height:27vh;
@@ -741,7 +742,7 @@ textarea.ta{
   background:linear-gradient(90deg,rgba(221,225,231,.5) 0%,rgba(221,225,231,.5) var(--p,50%),rgba(255,255,255,.12) var(--p,50%),rgba(255,255,255,.12) 100%);
   border-color:rgba(255,255,255,.14)}
 .empty{text-align:center;color:var(--sub);font-size:12.5px;padding:26px 0;line-height:1.9}
-#msglist > .empty{width:100%;align-self:stretch;text-align:center;padding:60px 24px;line-height:2.1}
+.mlist > .empty{width:100%;align-self:stretch;text-align:center;padding:60px 24px;line-height:2.1}
 .sysline{align-self:center;font-size:10.5px;color:var(--sub);background:var(--pri-soft);padding:4px 12px;border-radius:9px;letter-spacing:.5px}
 
 /* ===== 外观：头像形状 / 时间戳位置 / 已读 / 抉择卡损耗 ===== */
@@ -970,6 +971,172 @@ body.rd-off .rdmark{display:none}
 .ci-row{gap:6px}
 .ci-row>.cardbtn,.ci-row>.sendbtn{width:38px;height:38px}
 .ci-row>input{min-width:0}
+
+/* ---- 双向视角 ---- */
+#dualTop{position:relative;display:none;flex:1;min-height:0;flex-direction:column;overflow:hidden;width:100%;background:rgba(246,247,250,.55);border-bottom:1px solid rgba(120,130,145,.16)}
+#dualHerBar{display:none}
+.view.chatview.dual #dualHerBar{display:flex}
+.view.chatview.dual #dualTop{display:flex}
+.view.chatview.dual #msglist{flex:1;min-height:0;border-top:1px solid rgba(120,130,145,.14);box-shadow:0 -6px 12px -10px rgba(0,0,0,.10) inset}
+.view.chatview.dual:focus-within #dualTop{flex-grow:var(--dtopf,var(--dtop,1))}
+.view.chatview.dual:focus-within #msglist{flex-grow:var(--dbot,1)}
+.view.chatview.dual #dualTop{flex-grow:var(--dtop,1)}
+.view.chatview.dual #msglist{flex-grow:var(--dbot,1)}
+.view.chatview.dual #dualHerBar{cursor:ns-resize;touch-action:none;justify-content:center;padding:7px 14px;gap:7px;user-select:none;-webkit-user-select:none}
+.view.chatview.dual #dualHerBar i{flex:0 0 auto;width:46px;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(120,130,145,.10),rgba(120,130,145,.42),rgba(120,130,145,.10))}
+.view.chatview.dual #dualHerBar.dragging i{background:var(--pri);opacity:.75}
+#dualTop #msglistHim{padding-top:6px;padding-bottom:86px}
+.dualbar{display:flex;align-items:center;gap:6px;padding:4px 14px 2px;flex:none;font-size:10.5px;letter-spacing:.04em;color:#7c8492;opacity:.92}
+.dualbar b{font-weight:600;font-size:11.5px;color:#5c636e;letter-spacing:.02em}
+.dualbar span{opacity:.78}
+.dualbar i{flex:1;height:1px;background:linear-gradient(90deg,rgba(120,130,145,.28),rgba(120,130,145,0))}
+#msglistHim .bubble,#msglistHim .mini-av,#msglistHim .wcard,#msglistHim .mcard{pointer-events:none}
+#msglistHim{opacity:.97;padding-bottom:86px}
+
+/* ---- 他发来的截图卡片 ---- */
+#chatInputBar.dmonly #inputBox{opacity:.55}
+#chatInputBar.dmonly{cursor:pointer}
+/* 他那边：挑卡 + 打字 + 倒计时（只在双向视角） */
+#hisDm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5;display:none}
+#hisDm.on{display:block}
+#hisDm .hphdm{position:absolute;left:100%;white-space:nowrap;max-width:70vw;overflow:hidden;text-overflow:ellipsis;
+  font-size:12px;padding:5px 11px;border-radius:11px;background:rgba(255,255,255,.70);
+  border:1px dashed rgba(120,130,145,.42);color:#78808d;box-shadow:none;
+  animation:hphfly 3.8s linear forwards;will-change:transform;pointer-events:none}
+#hisDm .hphdm.lock{background:var(--pri);color:#fff;border:1px solid var(--pri);font-size:12.5px;
+  box-shadow:0 6px 16px rgba(20,24,30,.14);animation-duration:1.1s}
+@keyframes hphfly{from{transform:translateX(0)}to{transform:translateX(calc(-100vw - 120%))}}
+#hisProc{position:absolute;left:0;right:0;bottom:0;z-index:6;display:none;
+  flex-direction:column;align-items:stretch;gap:7px;pointer-events:none}
+#hisProc.on,#hisProc.typing{display:flex}
+#hisProc .hp-cards{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;justify-content:flex-end}
+#hisProc .hisdock{position:absolute;left:0;right:0;bottom:100%;z-index:7;display:none;
+  height:27vh;max-height:27vh;border-radius:16px 16px 0 0;overflow:hidden;
+  box-shadow:0 -10px 26px rgba(20,24,30,.12);background:rgba(250,251,252,.97)}
+#hisProc .hisdock.show{display:flex}
+#hisProc.typing .hisdock{height:auto;max-height:62vh}
+#hisProc.typing .hisdock .dockl{overflow-y:auto}
+#hisProc.typing .hisdock .dockg{padding:6px 12px 2px}
+#hisProc.typing .hisdock .gchip{height:28px;padding:0 11px;font-size:12.5px}
+#hisProc.typing .hisdock .dockc{padding:7px 13px;font-size:13.5px}
+#hisProc .hisdock.arm{height:auto;max-height:62vh;padding-top:4px}
+#hisProc .hisdock.arm .dockl{overflow-y:auto}
+#hisProc .hisdock .dockc .ct{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hisProc .hisdock .dockc{align-items:center}
+#hisProc .hisdock.arm .dockl{flex:0 0 auto;gap:6px;padding:6px 12px 8px}
+#hisProc .hisdock.arm .dockg{padding:6px 12px 2px;gap:6px}
+#hisProc .hisdock.arm .gchip{height:30px;padding:0 12px;font-size:13px}
+#hisProc .hisdock.arm .dockc{padding:7px 13px;font-size:13.5px}
+#hisProc .hisdock .gchip{pointer-events:none}
+#hisProc .hisdock .dockc{pointer-events:none;transition:background .18s,color .18s,transform .18s}
+#hisProc .hisdock .dockc.pick{background:var(--pri);color:#fff;border-color:var(--pri);transform:scale(1.015)}
+#hisProc .hisdock .dockc.tap{transform:scale(.965);filter:brightness(.93);transition:transform .12s,filter .12s}
+#hisProc .hisdock .dockc.pick .cg{color:rgba(255,255,255,.8)}
+#hisProc .hp-card{background:#fff;border-radius:11px;padding:5px 10px;font-size:11.5px;
+  color:#555;box-shadow:0 2px 7px rgba(0,0,0,.10);opacity:.52;transform:scale(.95);
+  transition:opacity .16s,transform .16s;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hisProc .hp-card.on{opacity:1;transform:scale(1.04);color:#222;font-weight:600}
+#hisProc.mirror .hisbar{pointer-events:none}
+#hisProc .hisdock .stkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;padding:10px 12px 12px;box-sizing:border-box}
+#hisProc .hisdock .stkc{aspect-ratio:1/1;border-radius:11px;overflow:hidden;background:rgba(120,130,145,.08);display:flex;align-items:center;justify-content:center;border:2px solid transparent;transition:transform .15s,border-color .15s}
+#hisProc .hisdock .stkc img{width:100%;height:100%;object-fit:contain}
+#hisProc .hisdock .stkc.pick{border-color:var(--pri);transform:scale(1.04);box-shadow:0 4px 12px rgba(80,90,110,.2)}
+#hisProc .hisdock .stkc.tap{transform:scale(.93);filter:brightness(.92)}
+#hisProc .hisbar{display:none;align-items:center;gap:8px;padding:9px 12px 10px;
+  background:rgba(255,255,255,.97);border-top:1px solid rgba(120,128,140,.13);
+  box-shadow:0 -8px 22px rgba(20,24,30,.07);min-height:54px}
+#hisProc.on .hisbar{display:flex}
+#hisProc .hb-ic{width:31px;height:31px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;
+  justify-content:center;background:rgba(120,128,140,.10);color:rgba(60,66,76,.5);font-size:15px;line-height:1}
+#hisProc .hb-send{background:var(--pri);color:#fff;opacity:.42;transition:opacity .2s,transform .2s}
+#hisProc .hisbar.ready .hb-send{opacity:1;transform:scale(1.04)}
+#hisProc .hb-in{flex:1;min-width:0;min-height:34px;border-radius:17px;background:rgba(120,128,140,.09);
+  padding:7px 12px;display:flex;align-items:center;gap:1px;font-size:14.5px;line-height:1.3;color:#242931;
+  overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#hisProc .hb-in::-webkit-scrollbar{display:none;width:0;height:0}
+#hisProc .hb-in .hp-txt{flex:0 0 auto;overflow:visible}
+#hisProc .hb-ph{font-style:normal;color:rgba(120,128,140,.62);margin-left:0}
+#hisProc .hisbar.empty .hb-ph{display:block}
+#hisProc .hisbar:not(.empty) .hb-ph{display:none}
+#hisProc .hp-bub{display:none !important;position:relative;align-self:flex-end;max-width:78%;background:#fff;border-radius:16px 16px 16px 5px;
+  padding:9px 13px;font-size:13.5px;line-height:1.5;color:#333;box-shadow:0 2px 8px rgba(0,0,0,.11);
+  min-height:16px;opacity:0}
+#hisProc.typing .hp-bub{opacity:1}
+#hisProc .hp-cur{display:none;width:1.5px;height:13px;background:#9aa0a8;margin-left:2px;
+  vertical-align:-2px;animation:hpblink .9s steps(1) infinite}
+#hisProc.typing .hp-cur{display:inline-block}
+@keyframes hpblink{50%{opacity:0}}
+#dualTop .hp-cd{position:absolute;right:12px;top:7px;width:36px;height:36px;display:none;z-index:9;
+  background:rgba(255,255,255,.94);border-radius:50%;
+  box-shadow:0 3px 10px rgba(20,24,30,.12)}
+#dualTop .hp-cd.show{display:block}
+#dualTop .hp-cd svg{position:absolute;inset:0;width:36px;height:36px;transform:rotate(-90deg)}
+#dualTop .hp-cd .cdb{fill:none;stroke:rgba(120,128,140,.18);stroke-width:3.4}
+#dualTop .hp-cd .cdf{fill:none;stroke:rgba(120,128,140,.62);stroke-width:3.4;stroke-linecap:round;
+  transition:stroke-dashoffset .5s linear}
+#dualTop .hp-cd b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:600;color:#6b727c}
+.shotwrap{display:flex;padding:2px 0;width:100%}
+.shotwrap.r{justify-content:flex-end}
+.shotwrap .shotcard{width:64%;max-width:64%;cursor:pointer}
+.shotcol{max-width:73%}
+.shotcol .shotcard{width:100%;max-width:100%;cursor:pointer}
+.row.shotrow{padding:4px 12px;margin:4px 0}
+.shotwrap .sc-bar{font-size:8px;padding:3px 7px;letter-spacing:0}
+.shotwrap .sc-screen{padding:5px 6px 6px;gap:4px}
+.shotwrap .sc-head{font-size:8.5px}
+.shotwrap .sc-chat{gap:4px}
+.shotwrap .sc-row{gap:3px}
+.shotwrap .sc-av{width:15px;height:15px;border-radius:4px;font-size:7px}
+.shotwrap .sc-bub{font-size:9.5px;padding:4px 6px;border-radius:7px;line-height:1.4}
+.shotwrap .sc-bub.sc-emo{font-size:20px}
+.shotwrap .sc-media img{max-width:86px;max-height:92px}
+.shotwrap .sc-cap{font-size:7.5px;padding:3px 0 4px}
+.shotwrap .sc-ruler{font-size:9px;gap:3px}
+.shotwrap .sc-rsec{font-size:8px}
+.shotwrap .sc-rrow{padding:2px 5px;border-radius:6px;font-size:9px}
+.shotwrap .sc-more{display:block}
+.shotwrap .shotcard.sc-ruler-shot{max-height:212px;overflow:hidden}
+.shotcard{border:1px solid rgba(120,130,145,.20);border-radius:14px;overflow:hidden;background:#f7f8fa;box-shadow:0 7px 18px rgba(20,24,30,.10);transform:rotate(-.5deg)}
+.sc-bar{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#5d6470;padding:5px 10px;background:#eef0f4}
+.sc-sig{opacity:.65;letter-spacing:1px}
+.sc-screen{padding:7px 9px 9px;background:#fbfcfd;display:flex;flex-direction:column;gap:6px}
+.sc-head{font-size:10.5px;color:#8a91a0;text-align:center}
+.sc-chat{display:flex;flex-direction:column;gap:6px}
+.sc-row{display:flex;align-items:flex-start;gap:5px}
+.sc-row.mine{flex-direction:row-reverse}
+.sc-av{flex:0 0 auto;width:20px;height:20px;border-radius:6px;overflow:hidden;background:#c9d2e0;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+.sc-av img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-bub{max-width:76%;padding:6px 9px;border-radius:9px;font-size:11.5px;line-height:1.45;color:#2A2F37;background:#fff;border:1px solid rgba(120,130,145,.14);box-shadow:0 1px 1px rgba(0,0,0,.04);word-break:break-word}
+.sc-bub em{font-style:normal;opacity:.9}
+.sc-row.mine .sc-bub{background:#6E7C93;color:#fff;border-color:transparent}
+.sc-bub.sc-lost{background:#f0f2f5;border:1px dashed rgba(120,130,145,.5);color:#8b93a1}
+.sc-bub.sc-emo{font-size:26px;padding:2px 4px;background:transparent;border:none;box-shadow:none}
+.sc-media{padding:3px;background:transparent;border:none;box-shadow:none}
+.sc-media img{display:block;max-width:118px;max-height:128px;border-radius:8px;object-fit:cover}
+.sc-cap{font-size:9.5px;color:#9aa1ad;text-align:center;padding:4px 0 6px;background:#f2f4f7;letter-spacing:.05em}
+.sc-more{display:none;font-size:9px;color:#8f97a4;text-align:center;padding:0 0 6px;background:#f2f4f7;letter-spacing:.05em}
+.sc-more:before{content:"⌕ "}
+.sc-ruler{display:flex;flex-direction:column;gap:5px;font-size:11px;color:#3a4048}
+.sc-rsec{font-size:10px;color:#8a91a0;margin-top:2px}
+.sc-rrow{display:flex;justify-content:space-between;gap:8px;padding:3px 7px;background:#fff;border-radius:8px;border:1px solid rgba(120,130,145,.12)}
+.sc-rrow span{color:#6a7280}
+.sc-rrow b{font-weight:600}
+.mmshot{margin:6px 0 2px;max-width:250px;cursor:pointer}
+.mmshot .shotcard{width:100%}
+#shotView{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:22px 16px;background:rgba(16,20,28,.52);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+#shotView.on{display:flex}
+#shotView .shotshell{max-width:94vw;max-height:84vh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#shotView .shotcard{width:min(86vw,400px);max-width:none;transform:none;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#shotView .sc-bub{font-size:13px;padding:7px 11px}
+#shotView .sc-bar{font-size:11px}
+#shotView .sc-cap{font-size:10px}
+#shotView .sc-rrow{font-size:12px;padding:4px 9px}
+#shotView .sc-head{font-size:12px}
+#shotView .sc-av{width:24px;height:24px}
+#shotView .sc-more{display:none}
+#shotView .scx{position:absolute;top:14px;right:16px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);color:#333;font-size:20px;line-height:34px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 </style>
 <style id="skinCSS"></style>
 <style id="hisSkinCSS"></style>
@@ -1012,7 +1179,10 @@ body.rd-off .rdmark{display:none}
       <div class="iconbtn" id="filterBtn" onclick="openChatMenu()">≡</div>
     </div>
     <div class="dmfull" id="dmLayer"></div>
-    <div id="msglist"></div>
+    <div id="dualTop"><div class="dualbar"><b>他那边</b><span>收到的是这样</span><i></i></div><div id="msglistHim" class="mlist"></div><div id="hisDm"></div><div id="hisProc"><div class="carddock hisdock" id="hisDock"></div><div class="hisbar empty" id="hisBar"><span class="hb-ic">+</span><div class="hb-in"><span class="hp-txt"></span><i class="hp-cur"></i><em class="hb-ph">说点什么…</em></div><span class="hb-ic hb-send">➤</span></div></div><div class="hp-cd" id="hisCd"></div></div>
+    <div class="dualbar her" id="dualHerBar"><b>你这边</b><span>你看到的</span><i></i></div>
+    <div id="shotView" onclick="if(event.target===this)closeShotView()"><div class="scx" onclick="closeShotView()">×</div><div class="shotshell" id="shotShell"></div></div>
+    <div id="msglist" class="mlist"></div>
     <div class="replybar" id="replyBar"><span id="replyTxt"></span><i onclick="clearQuote()">✕</i></div>
     <div class="cdbar" id="cdBar"></div>
     <div class="carddock" id="cardDock"></div>
@@ -1032,7 +1202,7 @@ body.rd-off .rdmark{display:none}
       <div class="ci-row">
         <div class="cardbtn" onclick="openMore()"><span data-ic="plus" data-ic-size="18"></span></div>
         <div class="cardbtn" onclick="startVoice()" title="发语音"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
-        <input id="inputBox" placeholder="说点什么…" onkeydown="if(event.key==='Enter')sendTyped()">
+        <input id="inputBox" placeholder="说点什么…" oninput="try{syncHisMirror()}catch(e){}" onkeydown="if(event.key==='Enter')sendTyped()">
         <div class="cardbtn" id="epBtn" onclick="toggleEmojiPanel()"><span data-ic="smile" data-ic-size="19"></span></div>
         <button class="sendbtn" id="callBtn" style="display:none" onclick="startCall('voice','in')" aria-label="打电话"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M6.6 10.8c1.2 2.4 3.2 4.4 5.6 5.6l1.9-1.9c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V19c0 .6-.4 1-1 1C10.6 20 4 13.4 4 5c0-.6.4-1 1-1h3.1c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.4 0 .8-.3 1l-1.8 1.3z"/></svg></button>
         <button class="sendbtn" onclick="sendTyped()" aria-label="发送"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M2.6 20.6 21.4 12 2.6 3.4l.02 6.6L16 12 2.62 14z" fill="currentColor"/></svg></button>
@@ -1065,7 +1235,7 @@ body.rd-off .rdmark{display:none}
     <div class="block">
       <div class="item" onclick="resetAll()"><div class="ic" data-ic="reset"></div><div class="tx"><b>重置全部数据</b><span>清空会话、字卡与设置</span></div><div class="ar">›</div></div>
     </div>
-    <div class="hint" style="margin:14px 22px">Mirror 0.2.53 · 2026-12-17<br>所有内容本地存放，不上传。</div>
+    <div class="hint" style="margin:14px 22px">Mirror 0.2.94 · 2026-12-19<br>所有内容本地存放，不上传。</div>
   </div>
 
   <!-- 我的 -->
@@ -1201,7 +1371,7 @@ body.rd-off .rdmark{display:none}
     <div class="sp-foot">
       <button type="button" class="sp-btn" id="spBtn">我已满 18 周岁，进入 Mirror</button>
       <div class="sp-tip">继续即表示你已阅读并同意以上内容</div>
-      <div class="sp-ver">v0.2.53 · 2026-12-17</div>
+      <div class="sp-ver">v0.2.94 · 2026-12-19</div>
     </div>
   </div>
 </div>
@@ -1866,6 +2036,7 @@ let curRole=null, filterMode="all", cardGroup="全部";
 const _flashed = new Set();
 
 function sendTyped(){
+  setTimeout(function(){ try{ syncHisMirror(); }catch(e){} }, 30);
   if(S.view==="him") return;      // 他的视角不能发消息
   const _hml=(typeof herModeLock==="function")?herModeLock():"";
   if(_hml==="stk"){ toast("这轮他想看你的表情包，文字发不出去"); return; }
@@ -1884,6 +2055,7 @@ function sendTyped(){
     return;
   }
   if(herBlocked()) return;
+  if(dmRoundOn()){ toast("这轮用弹幕回 · 点飘过去的字卡"); if(!dockOpen) openCardDock(""); return; }
   const el=document.getElementById("inputBox");
   const t=(el.value||"").trim();
   if(!t) return;
@@ -2009,14 +2181,27 @@ function openCardDock(q){
   dockOpen=true;
   dockQ=(q==null?dockQ:String(q));
   renderDock();
+  try{ syncBar(); }catch(e){}
   const ml=document.getElementById("msglist");
   if(ml) ml.scrollTop=ml.scrollHeight;
+}
+function dmRoundOn(){
+  try{
+    if(!revMode() || !curRole || S.view!=="her") return false;
+    if(S.settings.freeReply) return false;          // 能自由回话时不锁输入框
+    if(typeof randDockMode==="function") randDockMode();
+    if(dockMode!=="danmu") return false;
+    try{ const _m=herModeLock(); if(_m==="stk"||_m==="call") return false; }catch(e){}   // 这轮他要表情包/电话，别用弹幕锁住
+    try{ if(!herCardPool().length) return false; }catch(e){}   // 库里没有卡，就别把人锁死
+    return true;
+  }catch(e){ return false; }
 }
 function closeCardDock(){
   dockOpen=false;
   stopDanmu();
   const el=document.getElementById("cardDock");
   if(el){ el.classList.remove("show"); el.innerHTML=""; }
+  try{ syncBar(); }catch(e){}
 }
 function pickDockGroup(g){
   if(himRO()) return;
@@ -2034,19 +2219,562 @@ function randDockMode(){
 function stopDanmu(){
   dmTimers.forEach(t=>clearInterval(t)); dmTimers=[]; dmList=[];
   const layer=document.getElementById("dmLayer");
-  if(layer){ layer.innerHTML=""; layer.classList.remove("on"); layer.style.bottom=""; }
+  if(layer){ layer.innerHTML=""; layer.classList.remove("on"); layer.style.bottom=""; layer.style.top=""; }
 }
-function toggleDockMode(){ dockMode = (dockMode==="danmu" ? "list" : "danmu"); renderDock(); }
+function toggleDockMode(){ dockMode = (dockMode==="danmu" ? "list" : "danmu"); renderDock(); try{ syncBar(); }catch(e){} }
+function dmTopPx(){
+  const vc=document.getElementById("v-chat");
+  if(!vc || !vc.classList.contains("dual")) return 0;          // 非双向：整屏
+  const ml=document.getElementById("msglist"); if(!ml) return 0;
+  const r=ml.getBoundingClientRect();
+  if(!r.height) return 0;
+  const ar=document.getElementById("app").getBoundingClientRect();
+  return Math.max(0, Math.round(r.top-ar.top));                 // 从下半屏顶部开始
+}
+function dmBotPx(){
+  const dock=document.getElementById("cardDock"), bar=document.getElementById("chatInputBar");
+  return (((bar&&bar.offsetHeight)||0)+((dock&&dock.offsetHeight)||0));
+}
+let _dmT=-1,_dmB=-1,_dmRaf=0;
+function syncDmScope(){
+  if(_dmRaf) return;                       // 同一帧只算一次，键盘连续 resize 也不会堆
+  _dmRaf=requestAnimationFrame(function(){
+    _dmRaf=0;
+    const layer=document.getElementById("dmLayer"); if(!layer) return;
+    const t=dmTopPx(), b=dmBotPx();
+    if(t!==_dmT){ layer.style.top=t+"px"; _dmT=t; }
+    if(b!==_dmB){ layer.style.bottom=b+"px"; _dmB=b; }
+  });
+}
+/* ---------------- 他那边：挑字卡 → 打字 → 发出 ---------------- */
+let hpTimers=[], hpBusy=false, hpPending=null, hpArming=false, hpTyped=false;
+function hpClear(){ hpTimers.forEach(t=>clearTimeout(t)); hpTimers=[]; }
+function hisProcOn(){
+  if(!S.dual || S.view!=="her" || !curRole) return false;
+  const vc=document.getElementById("v-chat");
+  if(!vc || !vc.classList.contains("dual")) return false;
+  return document.getElementById("v-chat").classList.contains("active");
+}
+function hpReset(){
+  hpClear();
+  const box=document.getElementById("hisProc"); if(!box) return;
+  hpBusy=false; hpArming=false; hpTyped=false;
+  const pend=hpPending; hpPending=null;
+  const _hdm=document.getElementById("hisDm");
+  if(_hdm){ _hdm.classList.remove("on"); _hdm.innerHTML=""; }
+  const _bar=document.getElementById("hisBar");
+  if(_bar){ _bar.classList.remove("ready","typing"); _bar.classList.add("empty");
+    const _t=_bar.querySelector(".hp-txt"); if(_t) _t.textContent=""; }
+  if(pend){ try{ pend(); }catch(e){} }      // 动画被打断也别把他的消息弄丢
+  box.classList.remove("on","typing");
+  const dk=document.getElementById("hisDock"); if(dk){ dk.classList.remove("show"); dk.innerHTML=""; }
+  const t=box.querySelector(".hp-txt"); if(t) t.textContent="";
+}
+function hisProcPlay(text, emoji, done){
+  const box=document.getElementById("hisProc");
+  if(!box || !hisProcOn()){ try{done();}catch(e){} return; }
+  // 上一条还在演（挑卡/打字）就等它落完再开口，别抢输入框
+  if(hpBusy && !hpTyped){
+    const wait=(window.__hpWait=(window.__hpWait||0)+1);
+    if(wait<25){ setTimeout(function(){ window.__hpWait=0; hisProcPlay(text,emoji,done); }, 700); return; }
+  }
+  window.__hpTk=(window.__hpTk||0)+1;
+  hpClear();
+  const full=(text||"")+(emoji?(" "+emoji):"");
+  window.__hpLastShown=String(text||"");
+  if(!full.trim()){ done(); return; }
+  hpClear();
+  hpArming=false;
+  box.querySelector(".hp-txt").textContent="";
+  hpBusy=true; hpPending=done;
+  const dock=document.getElementById("hisDock");
+  if(dock){ dock.classList.remove("show"); dock.classList.remove("arm"); }
+  box.classList.remove("on");
+  box.classList.add("on","typing");
+  const bar2=document.getElementById("hisBar");
+  if(bar2){ bar2.classList.remove("empty","ready"); }
+  typeIt();
+  function typeIt(){
+    const el=box.querySelector(".hp-txt");
+    const setT=function(v){ el.textContent=v; const bi=el.parentNode;
+      if(bi && bi.scrollWidth>bi.clientWidth) bi.scrollLeft=bi.scrollWidth; };
+    const n=full.length;
+    const per = n>20 ? 32 : 62;
+    const bar=document.getElementById("hisBar");
+    const finish=function(){
+      if(bar) bar.classList.add("ready");           // 发送键亮一下
+      setTimeout(function(){
+        if(bar){ bar.classList.remove("ready"); }
+        const f=hpPending; hpPending=null;
+        try{ if(f) f(); }catch(e){}
+        hpReset();
+      }, 380);
+    };
+    let i=0;
+    // 快版：只在输入框打几个筛选字，然后整卡直接落进去（不逐字敲完整句）
+    const fragN=Math.min(n, 2+Math.floor(Math.random()*3));
+    const stepA=function(){
+      i++; setT(full.slice(0,i));
+      if(i<fragN) hpTimers.push(setTimeout(stepA, 95));
+      else hpTimers.push(setTimeout(function(){
+        setT(full);                                  // 点卡：半句直接变整条，不闪
+        hpTimers.push(setTimeout(finish, 620));
+      }, 300));
+    };
+    stepA();
+  }
+}
+function hisDockRender(text){
+  const el=document.getElementById("hisDock"); if(!el) return null;
+  const pool=(hisPool()||[]).filter(c=>c&&c.t);
+  if(!pool.length) return null;
+  const tgt=pool.find(c=>c.t===text) || {t:text, g:""};
+  const gs=["全部"];
+  pool.forEach(c=>{ const g=(c.g&&c.g!=="通用")?c.g:"未分组"; if(gs.indexOf(g)<0) gs.push(g); });
+  const tg=(tgt.g&&tgt.g!=="通用")?tgt.g:"未分组";
+  if(gs.indexOf(tg)<0) gs.push(tg);
+  const chips=gs.slice(0,5).map(g=>'<span class="gchip '+(g===tg?"on":"")+'">'+esc(g)+'</span>').join("");
+  const others=pool.filter(c=>c.t!==tgt.t);
+  const picked=[]; let guard=0;
+  while(picked.length<3 && others.length && guard++<40){
+    picked.push(others.splice(Math.floor(Math.random()*others.length),1)[0]);
+  }
+  const rows=picked.concat([{t:tgt.t, g:tgt.g||"通用"}]);
+  el.innerHTML='<div class="dockg">'+chips+'</div><div class="dockl">'+rows.map(c=>
+    '<div class="dockc"><span class="ct">'+esc(c.t)+'</span><span class="cg">'+esc(!c.g||c.g==="通用"?"未分组":c.g)+'</span></div>').join("")+'</div>';
+  el.classList.add("show");
+  return [].slice.call(el.querySelectorAll(".dockc"));
+}
+function hisDockIdle(num){
+  const el=document.getElementById("hisDock"); if(!el) return [];
+  const want=Math.max(1, num||2);
+  const pool=(hisPool()||[]).filter(c=>c&&c.t);
+  if(!pool.length){ el.classList.remove("show"); return []; }
+  const gs=["全部"];
+  pool.forEach(c=>{ const g=(c.g&&c.g!=="通用")?c.g:"未分组"; if(gs.indexOf(g)<0) gs.push(g); });
+  const chips=gs.slice(0,5).map((g,i)=>'<span class="gchip '+((g==="全部")?"on":"")+'">'+esc(g)+'</span>').join("");
+  const rows=pool.slice().sort(function(){return Math.random()-0.5;}).slice(0,want);
+  el.innerHTML='<div class="dockg">'+chips+'</div><div class="dockl">'+rows.map(c=>
+    '<div class="dockc"><span class="ct">'+esc(c.t)+'</span><span class="cg">'+esc(!c.g||c.g==="通用"?"未分组":c.g)+'</span></div>').join("")+'</div>';
+  el.classList.add("show","arm");
+  return [].slice.call(el.querySelectorAll(".dockc"));
+}
+/* 倒计时一开始他就在翻字卡：面板挂着，慢慢换高亮，直到消息发出 */
+function hisCands(frag){
+  const pool=(hisPool()||[]).map(function(c){ return c&&c.t; }).filter(Boolean);
+  if(!frag) return pool.slice(0,6);
+  const f=String(frag);
+  const chars=[].slice.call(new Set([...f]));       // 按字符集打分：删改、乱序也能对上目标卡
+  const sc=function(x){ let c=0; chars.forEach(function(ch){ if(x.indexOf(ch)>=0) c++; }); return c/chars.length; };
+  let m=pool.map(function(x){ return {x:x, s:sc(x)}; })
+            .filter(function(o){ return o.s>=0.5; })
+            .sort(function(a,b){ return b.s-a.s || a.x.length-b.x.length; })
+            .map(function(o){ return o.x; });
+  if(m.length<4){
+    pool.forEach(function(x){ if(m.length<4 && m.indexOf(x)<0) m.push(x); });
+  }
+  return m.slice(0,6);
+}
+/* 打字期：输入框逐字（带删改），面板同步随已打的字刷新候选 */
+function hisTypeSeq(full, typeMs){
+  // 生成"打打删删筛字卡"的按键序列；返回 {seq, per}
+  const chars=[...String(full||"")];
+  const seq=[]; let cur=0, hits=0, guard=0;
+  const want=Math.max(8, Math.min(26, chars.length+8));
+  while(seq.length<want && guard<90){
+    guard++;
+    const r=Math.random();
+    if(r<0.60 && cur<chars.length){
+      const n=1+(Math.random()<0.35?1:0);
+      for(let k=0;k<n && cur<chars.length && seq.length<want;k++){ seq.push({op:"add", ch:chars[cur]}); cur++; hits++; }
+    }else if(hits>1 && seq.length<want){
+      seq.push({op:"del"}); hits--;
+    }else if(cur<chars.length){
+      seq.push({op:"add", ch:chars[cur]}); cur++; hits++;
+    }else{
+      seq.push({op:"del"}); hits=Math.max(1,hits-1);
+    }
+  }
+  const cap=Math.min(2600, Math.max(1500, (typeMs||4000)*0.45));
+  const per=Math.max(110, Math.min(250, Math.round(cap/Math.max(6, seq.length))));
+  return {seq:seq, per:per};
+}
+function hisDockClamp(){
+  // 只留整行：多出来的卡直接收起来，绝不让最后一条被裁半截
+  try{
+    const box=document.getElementById("hisProc"), dock=document.getElementById("hisDock");
+    if(!box||!dock) return;
+    const l=dock.querySelector(".dockl"); if(!l) return;
+    const cards=[].slice.call(l.querySelectorAll(".dockc"));
+    if(!cards.length) return;
+    const rowH=cards[0].offsetHeight+6;
+    const g=dock.querySelector(".dockg");
+    const head=(g?g.offsetHeight:44)+14;
+    const max=parseFloat(box.style.getPropertyValue("--hismax"))||260;
+    const rows=Math.max(2, Math.min(cards.length, Math.floor((max-head)/rowH)));
+    cards.forEach(function(c,i){ c.style.display = (i<rows)?"":"none"; });
+    l.style.maxHeight="";
+    l.style.overflow="hidden";
+  }catch(e){}
+}
+function hisDockFit(box){
+  try{
+    const top=document.getElementById("dualTop");
+    if(!box||!top) return;
+    const h=top.getBoundingClientRect().height || 0;
+    const vh=window.innerHeight||800;
+    let m=Math.round(Math.min(h*0.68, vh*0.46));
+    m=Math.max(190, Math.min(m, 470));
+    const rowH=52, head=46;
+    const rows=Math.max(2, Math.floor((m-head)/rowH));
+    m=rows*rowH+head;
+    box.style.setProperty("--hismax", m+"px");
+  }catch(e){}
+}
+function hisProcType(plan, typeMs){
+  if(!hisProcOn() || !plan || plan.kind!=="text") return;
+  const box=document.getElementById("hisProc"); if(!box) return;
+  const el=box.querySelector(".hp-txt"); if(!el) return;
+  const bar=document.getElementById("hisBar");
+  const dock=document.getElementById("hisDock");
+  hpClear(); hpArming=false; hpBusy=true;
+  S._hpBusyAt=now();
+  const tk=(window.__hpTk=(window.__hpTk||0)+1);   // 每次演出独占，旧链立即作废
+  window.__hpLastShown=String(plan.main||"");
+  box.classList.add("on","typing");
+  if(bar){ bar.classList.remove("empty","ready"); }
+  if(dock){ hisDockFit(box); dock.classList.add("show"); dock.classList.remove("arm"); }
+
+  let full=plan.main + (plan.emoji ? " "+plan.emoji : "");
+  const setT=function(v){ el.textContent=v; const bi=el.parentNode;
+    if(bi && bi.scrollWidth>bi.clientWidth) bi.scrollLeft=bi.scrollWidth; };
+  const showCands=function(frag){
+    if(!dock) return;
+    let cs=hisCands(frag);
+    // 他打的就是要选的那张：让它始终在候选里、排第一
+    if(plan.main){
+      cs=cs.filter(function(x){ return x!==plan.main; });
+      cs.unshift(plan.main);
+      cs=cs.slice(0,6);
+    }
+    dock.innerHTML='<div class="dockg"><span class="gchip on">翻字卡</span></div><div class="dockl">'+
+      cs.map(function(t){ return '<div class="dockc"><span class="ct">'+esc(t)+'</span></div>'; }).join("")+'</div>';
+    const cs2=[].slice.call(dock.querySelectorAll(".dockc"));
+    cs2.forEach(function(c){ c.classList.remove("pick"); });
+    if(cs2.length && frag) cs2[0].classList.add("pick");   // 有输入才高亮，空着就都不选
+    hisDockClamp();
+  };
+  showCands("");
+  const markDone=function(){
+    if(bar) bar.classList.add("ready");
+    hpTyped=true;
+    if(window.__hpFireNow){                       // 提前到点了，就在打完这一下发
+      window.__hpFireNow=false;
+      setTimeout(function(){ try{ hisReply(); }catch(e){} }, 620);
+    } else {
+      // 打完了就别干等到原定时刻：停两三秒就发，让节奏连上
+      const _ft=window.__hpFireTime||0;
+      if(_ft && _ft-now()>3600 && hrTimer){
+        clearTimeout(hrTimer); hrTimer=0; hrAt=0; hideTyping();
+        try{ syncHisMirror(); }catch(e){}
+        hrTimer=setTimeout(function(){ hrTimer=0; hrAt=0; hideTyping(); try{ hisReply(); }catch(e){} }, 2000+Math.random()*1500);
+      }
+    }
+    const dk=document.getElementById("hisDock");
+    if(dk){ dk.classList.remove("show","arm"); }
+  };
+  // 第一步：像真人打字——一个字一个字敲出这句话的开头，偶尔敲错再退掉
+  const chars=[...full];
+  const nFrag=Math.max(4, Math.min(Math.max(4,chars.length-1), 6+Math.floor(Math.random()*4)));
+  const seq=[];
+  const TYPO="的地了吗呢吧啊";
+  for(let k=0;k<nFrag && k<chars.length;k++){
+    seq.push({op:"add", ch:chars[k]});
+    if(k>=2 && Math.random()<0.20){                                   // 敲错一个字
+      seq.push({op:"add", ch:TYPO[Math.floor(Math.random()*TYPO.length)]});
+      seq.push({op:"del"});
+    }
+  }
+  if(nFrag>3 && Math.random()<0.35){ seq.push({op:"del"}); seq.push({op:"add", ch:chars[nFrag-1]}); }
+  // 第二步：有几率打到一半改主意——把这句话删了，换另一张卡重打
+  // 打一段 → 停下想一会儿 → 删光换另一张（一到两次），最后才定
+  const _pool=(hisPool()||[]).map(function(c){ return c&&c.t; }).filter(Boolean);
+  let altTxt="";
+  const _typeFrag=function(txt,n){
+    const ac=[...txt];
+    const m=Math.max(2, Math.min(ac.length, n));
+    for(let j=0;j<m;j++) seq.push({op:"add", ch:ac[j]});
+  };
+  const _swapRound=function(prob,n2){
+    if(Math.random()>prob) return false;
+    const cand=_pool.filter(function(t){ return t && t!==plan.main; });
+    if(!cand.length) return false;
+    const nx=cand[Math.floor(Math.random()*cand.length)];
+    seq.push({op:"wait", ms:1400+Math.random()*1500});     // 停下来想（最费时的就是这段）
+    if(Math.random()<0.4) seq.push({op:"del"});
+    seq.push({op:"back"});                                   // 逐字删光
+    seq.push({op:"wait", ms:420+Math.random()*520});
+    seq.push({op:"swap", txt:nx});
+    _typeFrag(nx, n2);
+    return true;
+  };
+  _swapRound(0.62, 3+Math.floor(Math.random()*3));
+  _swapRound(0.34, 2+Math.floor(Math.random()*3));
+  // 手速 + 中途停顿
+  const per=200+Math.floor(Math.random()*90);
+  const _nP=1+Math.floor(Math.random()*2);
+  for(let q=0;q<_nP;q++){
+    const at=Math.max(1, Math.min(seq.length-1, 2+Math.floor(Math.random()*Math.max(1,seq.length-3))));
+    seq.splice(at,0,{op:"wait", ms:520+Math.floor(Math.random()*760)});
+  }
+  const buf=[];
+  let si=0;
+  const settle=function(){
+    // 打完停一下，去"点"那张卡：卡按一下 → 输入框直接变成整条
+    setTimeout(function(){
+      if(tk!==window.__hpTk || !hisProcOn()) return;
+      let tgt=null;
+      if(dock){
+        const key=String(plan.main||"").trim().slice(0,8);
+        [].slice.call(dock.querySelectorAll(".dockc")).forEach(function(c){
+          const t=(c.textContent||"").trim();
+          const hit=(t.indexOf(key)===0 || key.indexOf(t)===0);
+          c.classList.toggle("pick", hit);
+          if(hit) tgt=c;
+        });
+      }
+      if(tgt) tgt.classList.add("tap");
+      setTimeout(function(){
+        if(tk!==window.__hpTk || !hisProcOn()) return;
+        setT(full);
+        if(tgt) tgt.classList.remove("tap");
+        setTimeout(markDone, 700);
+      }, 420);
+    }, 320);
+  };
+  const step=function(){
+    if(tk!==window.__hpTk) return;
+    if(si>=seq.length){ settle(); return; }
+    const st=seq[si++];
+    if(st.op==="wait"){
+      hpTimers.push(setTimeout(step, st.ms)); return;
+    }
+    if(st.op==="swap"){
+      plan.main=st.txt; full=st.txt + (plan.emoji ? " "+plan.emoji : "");
+      window.__hpLastShown=String(st.txt);
+      showCands(buf.join(""));
+      hpTimers.push(setTimeout(step, 120)); return;
+    }
+    if(st.op==="back"){
+      if(buf.length){
+        buf.pop();
+        setT(buf.join("")); showCands(buf.join(""));
+        si--;                                  // 继续退，直到清空
+        hpTimers.push(setTimeout(step, 105+Math.random()*55)); return;
+      }
+      hpTimers.push(setTimeout(step, 90)); return;
+    }
+    if(st.op==="del") buf.pop(); else buf.push(st.ch);
+    setT(buf.join(""));
+    showCands(buf.join(""));
+    hpTimers.push(setTimeout(step, per*(0.78+Math.random()*0.7)));
+  };
+  step();
+  setTimeout(function(){ if(tk!==window.__hpTk) return; if(!hpTyped && hpBusy) markDone(); }, Math.max(typeMs*1.9, 7000));
+}
+/* 弹幕式：卡片在他那边飘过去，随手锁一张，锁到哪张就发哪张 */
+function hisDanmakuArm(plan, delay, typeMs, startAt){
+  const layer=document.getElementById("hisDm");
+  const box=document.getElementById("hisProc");
+  const bar=document.getElementById("hisBar");
+  const el=box?box.querySelector(".hp-txt"):null;
+  if(!layer||!box||!el) return;
+  const pool=(hisPool()||[]).map(function(c){ return c&&c.t; }).filter(Boolean);
+  if(!pool.length) return;
+  const lock=plan.main;
+  const rest=pool.filter(function(x){ return x!==lock; }).slice().sort(function(){return Math.random()-0.5;});
+  const cards=rest.slice();
+  cards.splice(Math.floor(Math.random()*Math.min(3,cards.length+1)),0,lock);
+  layer.classList.add("on");
+  layer.innerHTML="";
+  box.classList.add("on"); box.classList.remove("typing");
+  if(bar){ bar.classList.remove("ready"); bar.classList.add("empty"); }
+  el.textContent="";
+  let i=0, locked=false;
+  const spawn=function(){
+    if(locked) return;
+    if(!hisProcOn()){ layer.classList.remove("on"); return; }
+    const t=cards[i%cards.length]; i++;
+    const dm=document.createElement("div");
+    dm.className="hphdm"; dm.textContent=t;
+    dm.style.top=(4+Math.random()*62)+"%";
+    layer.appendChild(dm);
+    setTimeout(function(){ if(dm.parentNode) dm.parentNode.removeChild(dm); }, 3900);
+    hpTimers.push(setTimeout(spawn, 300+Math.random()*280));
+  };
+  spawn();
+  const lockAt=Math.max(600, Math.min(delay-450, Math.floor(delay*(0.52+Math.random()*0.34))));
+  plan.lockAt=lockAt; plan.d=delay; plan.startAt=startAt;
+  hpTimers.push(setTimeout(function(){
+    if(!hisProcOn()) return;
+    // 锁卡：飘的卡全清，只留目标卡闪一下
+    locked=true;
+    [].slice.call(layer.querySelectorAll(".hphdm")).forEach(function(x){ if(x.parentNode) x.parentNode.removeChild(x); });
+    const dm=document.createElement("div");
+    dm.className="hphdm lock"; dm.textContent=lock; dm.style.top="38%";
+    layer.appendChild(dm);
+    setTimeout(function(){ if(dm.parentNode) dm.parentNode.removeChild(dm); layer.classList.remove("on"); }, 1100);
+    // 抓到卡：整条直接放进输入框（不逐字）
+    box.classList.add("typing");
+    if(bar) bar.classList.remove("empty");
+    el.textContent=String(lock);
+    const bi=el.parentNode; if(bi && bi.scrollWidth>bi.clientWidth) bi.scrollLeft=bi.scrollWidth;
+    hpTimers.push(setTimeout(function(){
+      if(bar) bar.classList.add("ready");
+      hpTyped=true;
+    }, 420));
+  }, lockAt));
+}
+function hisProcArm(delay){
+  if(!hisProcOn()) return;
+  const box=document.getElementById("hisProc"); if(!box) return;
+  // 上一轮卡住了（超 15 秒还没收尾）就先放开，别让后面的轮次全哑掉
+  if(hpBusy && S._hpBusyAt && now()-S._hpBusyAt>15000){ hpBusy=false; hpTyped=false; hpArming=false; }
+  if(hpBusy) return;                      // 正在翻/正在打，别重来
+  hpClear();
+  hpBusy=true; hpArming=true; hpPending=null; hpTyped=false;
+  box.classList.add("on"); box.classList.remove("typing");
+  const bar=document.getElementById("hisBar");
+  if(bar){ bar.classList.remove("ready"); bar.classList.add("empty"); }
+  const pt=box.querySelector(".hp-txt"); if(pt) pt.textContent="";
+  const dock0=document.getElementById("hisDock");
+  hisDockFit(box);
+  // 弹幕式：不翻面板，直接卡片飘过去抓一张（先算参数）
+  const d0=Math.max(1200, +(delay||6000));
+  const typeMs0=Math.max(700, Math.min(Math.floor(d0*0.62), 9000));
+  const _pl00=S._hpPlan;
+  const _n0=(_pl00&&_pl00.kind==="text") ? (String(_pl00.main||"").length+(_pl00.emoji?2:0)) : 6;
+  const _per0=Math.max(80, Math.min(520, Math.floor(typeMs0/Math.max(1,_n0))));
+  if(_pl00 && _pl00.kind==="text"){
+    const _tq0=hisTypeSeq(_pl00.main+(_pl00.emoji?" "+_pl00.emoji:""), typeMs0);
+    _pl00.seq=_tq0.seq; _pl00.per=_tq0.per;
+  }
+  const _dur0=(_pl00&&_pl00.seq)?(_pl00.seq.length*(_pl00.per||160)):2600;
+  const startAt0=Math.max(900, Math.min(2100, Math.floor(d0*0.16)));
+  if(_pl00 && _pl00.kind==="text" && _pl00.mode==="danmaku"){
+    if(dock0){ dock0.classList.remove("show","arm"); }
+    try{ hisDanmakuArm(_pl00, d0, typeMs0, startAt0); }catch(e){}
+    return;
+  }
+  // 等待期不摊面板：他还没打字，字卡就不该出来
+  if(dock0){ dock0.classList.remove("show","arm"); }
+  // 倒计时后 62% 开始打字（和渡念一样的比例），打完就等发
+  const d=Math.max(1200, +(delay||6000));
+  const typeMs=Math.max(700, Math.min(Math.floor(d*0.62), 9000));
+  const _pl0=S._hpPlan;
+  const _n=(_pl0&&_pl0.kind==="text") ? (String(_pl0.main||"").length+(_pl0.emoji?2:0)) : 6;
+  const _per=Math.max(80, Math.min(520, Math.floor(typeMs/Math.max(1,_n))));
+  const _dur=(_pl0&&_pl0.seq)?(_pl0.seq.length*(_pl0.per||160)):2600;
+  const startAt=Math.max(900, Math.min(2100, Math.floor(d*0.16)));
+  const pl=S._hpPlan;
+  hpTimers.push(setTimeout(function(){
+    if(!hisProcOn()) return;
+    if(pl && pl.kind==="text"){ try{ hisProcType(pl, typeMs); }catch(e){} }
+  }, startAt));
+  // 表情：提前几秒开始翻表情面板，挑完了等点发
+  if(pl && pl.kind==="stk" && pl.item){
+    pl.picked=true;
+    const _pkAt=Math.max(startAt, Math.max(900, (window.__hpFireTime||now())-now()-7200));
+    hpTimers.push(setTimeout(function(){
+      if(!hisProcOn()) return;
+      try{ hisStkPick(pl.item, function(){ try{ hpBusy=false; hpArming=false; }catch(e){} }); }catch(e){}
+    }, _pkAt));
+  }
+  // 万一这轮根本没排上打字（表情/无卡），别让 hpBusy 一直占着把后面全堵死
+  hpTimers.push(setTimeout(function(){
+    if(hpArming){ hpBusy=false; hpArming=false; }
+  }, Math.max(startAt+1500, Math.floor(d*0.6))));
+}
+function hisProcStopIdle(){
+  if(!hpArming) return;
+  hpArming=false;
+  hpClear();
+  hpBusy=false;
+  const dk=document.getElementById("hisDock");
+  if(dk){ dk.classList.remove("show"); dk.classList.remove("arm"); }
+}
+function dualRatioApply(){
+  const vc=document.getElementById("v-chat"); if(!vc) return;
+  const r=+(S._dratio||0.56);
+  vc.style.setProperty("--dtop",(r*10).toFixed(2));
+  vc.style.setProperty("--dbot",((1-r)*10).toFixed(2));
+}
+(function(){
+  let drag=null;
+  const onDown=function(e){
+    if(!S.dual || S.view!=="her") return;
+    const bar=e.target && e.target.closest ? e.target.closest("#dualHerBar") : null;
+    if(!bar) return;
+    const top=document.getElementById("dualTop"), ml=document.getElementById("msglist");
+    if(!top||!ml) return;
+    const rt=top.getBoundingClientRect(), rm=ml.getBoundingClientRect();
+    const tot=rt.height+rm.height;
+    if(tot<120) return;
+    drag={y0:e.clientY, h0:rt.height, tot:tot};
+    bar.classList.add("dragging");
+    document.body.style.userSelect="none";
+    try{ bar.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  };
+  const onMove=function(e){
+    if(!drag) return;
+    const vc=document.getElementById("v-chat");
+    const dh=e.clientY-drag.y0;
+    let r=(drag.h0+dh)/drag.tot;
+    r=Math.max(0.22,Math.min(0.84,r));
+    vc.style.setProperty("--dtop",(r*10).toFixed(2));
+    vc.style.setProperty("--dbot",((1-r)*10).toFixed(2));
+    S._dratio=r;
+  };
+  const onUp=function(){
+    if(!drag) return;
+    drag=null;
+    document.body.style.userSelect="";
+    const bar=document.getElementById("dualHerBar");
+    if(bar) bar.classList.remove("dragging");
+    try{ save(); }catch(e){}
+  };
+  document.addEventListener("pointerdown", onDown, {passive:false});
+  document.addEventListener("pointermove", onMove, {passive:true});
+  document.addEventListener("pointerup", onUp, {passive:true});
+  document.addEventListener("pointercancel", onUp, {passive:true});
+})();
+function renderHisCd(){
+  const box=document.getElementById("hisProc"), cd=document.getElementById("hisCd");
+  if(!box||!cd) return;
+  if(box.classList.contains("mirror") && !hpBusy && !hrAt){ cd.classList.remove("show"); return; }   // 静默的镜像输入栏
+  if(!hisProcOn() || !hrAt){ cd.classList.remove("show"); if(!hpBusy) box.classList.remove("on"); return; }
+  box.classList.add("on");
+  const left=Math.max(0, Math.ceil((hrAt-now())/1000));
+  if(left<=0){ cd.classList.remove("show"); return; }
+  const tot=Math.max(1, +(S._hrTot||30));
+  const R=15.6, C=2*Math.PI*R, p=Math.max(0,Math.min(1,left/tot));
+  box.classList.add("on");
+  cd.innerHTML='<svg viewBox="0 0 40 40"><circle class="cdb" cx="20" cy="20" r="'+R+'"/><circle class="cdf" cx="20" cy="20" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p)).toFixed(1)+'"/></svg><b>'+left+'</b>';
+  cd.classList.add("show");
+}
 function startDanmu(list){
-  const running=document.getElementById("dmLayer");
-  if(running && running.classList.contains("on") && dmTimers.length){ dmList=list.slice(); return; }  // 只是换了筛选结果，别重铺
+  const layer=document.getElementById("dmLayer"); if(!layer) return;
+  const topPx=dmTopPx();
+  const bpx=dmBotPx();
+  layer.style.top=topPx+"px"; layer.style.bottom=bpx+"px";
+  _dmT=topPx; _dmB=bpx;
+  if(layer.classList.contains("on") && dmTimers.length){ dmList=list.slice(); return; }  // 只是换了筛选结果，别重铺
   stopDanmu();
   if(!list.length) return;
   dmList=list.slice();
-  const layer=running; if(!layer) return;
-  const dock=document.getElementById("cardDock");
-  const bar=document.getElementById("chatInputBar");
-  layer.style.bottom=(((bar&&bar.offsetHeight)||0)+((dock&&dock.offsetHeight)||0))+"px";
+  layer.style.top=topPx+"px";
+  layer.style.bottom=bpx+"px";
   layer.classList.add("on");
   const H=layer.clientHeight||360;
   const lanes=Math.min(15, Math.max(8, Math.floor(H/52)));   // 同屏 8~15 条
@@ -2137,6 +2865,21 @@ function dockSend(id){
     if(!dockOpen) randDockMode();
     dockQ=(inp.value||"").trim(); dockOpen=true; renderDock();
   });
+  // 弹幕轮：点输入条把弹幕叫回来（输入框本身是禁用的，点不到）
+  const bar=document.getElementById("chatInputBar");
+  if(bar) bar.addEventListener("click", function(){
+    try{
+      if(!revMode() || S.view!=="her" || S.settings.freeReply) return;
+      if(herModeLock()==="stk"){                 // 这轮他要表情包：点输入条直接开表情
+        if(!epOpen) toggleEmojiPanel();
+        return;
+      }
+      if(!curRole || herGate().locked) return;
+      if(dockOpen) return;
+      randDockMode();
+      if(dockMode==="danmu"){ openCardDock(""); }
+    }catch(e){}
+  });
   // 点消息区空白处把面板收起来
   const ml=document.getElementById("msglist");
   if(ml) ml.addEventListener("pointerdown",()=>{ if(typeof dockOpen!=="undefined" && dockOpen) closeCardDock(); });
@@ -2221,7 +2964,7 @@ function renderCountdown(){
   el.innerHTML='<svg viewBox="0 0 48 48"><circle class="cdb" cx="24" cy="24" r="'+R+'"/>'+
     '<circle class="cdf" cx="24" cy="24" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p)).toFixed(1)+'"/></svg>'+
     '<b>'+secs+'</b>';
-  el.className="cdbar show "+kind;
+  el.className="cdbar show "+kind+((S.dual && S.view==="her")?" low":"");
 }
 function renderQuotaTip(){
   const el=document.getElementById("quotaTip"); if(!el) return;
@@ -2302,7 +3045,7 @@ function mjBeat(){
     for(let k=0;k<els.length;k++){
       const e=els[k];
       if(e.id==="dmLayer"||e.id==="sheet"||e.classList.contains("mask")) continue;
-      if(e.classList.contains("topbar")||e.classList.contains("viewpill")||e.classList.contains("chat-head")||e.closest(".topbar")||e.closest(".chat-head")) continue;   // 顶栏、聊天页返回键保持原位
+      if(e.classList.contains("topbar")||e.classList.contains("viewpill")||e.classList.contains("chat-head")||e.closest(".topbar")||e.closest(".chat-head")||e.closest(".shotcard")) continue;   // 顶栏、聊天页返回键保持原位
       seats.push(e);
     }
   });
@@ -2315,7 +3058,7 @@ function mjBeat(){
     for(let k=0;k<els.length;k++){
       const e=els[k];
       if(e.id==="sheet"||e.classList.contains("mask")) continue;
-      if(e.classList.contains("topbar")||e.classList.contains("viewpill")||e.classList.contains("chat-head")||e.closest(".topbar")||e.closest(".chat-head")) continue;
+      if(e.classList.contains("topbar")||e.classList.contains("viewpill")||e.classList.contains("chat-head")||e.closest(".topbar")||e.closest(".chat-head")||e.closest(".shotcard")) continue;
       seats.push(e);
     }
   });
@@ -2472,6 +3215,120 @@ function patLine(rid, text){
   save();
   if(curRole===rid) renderChat(true);
 }
+/* 双击对方头像拍一拍：文案照渡念「你的名字 + 空格 + 动作」，{user} 换成角色名 */
+function doPat(){
+  if(!curRole || S.view!=="her") return;
+  if(herBlocked()) return;                       // 发满了/被禁言就不算
+  const r=S.roles.find(x=>x.id===curRole)||{name:"他"};
+  const me=((S.me&&S.me.name)||"我");
+  const pool=patPool();
+  const raw=pool[Math.floor(Math.random()*pool.length)];
+  const txt=me+" "+String(raw).replace(/\{user\}/g, r.name||"他");
+  const th=threadOf(curRole);
+  const m={id:uid(),from:"her",type:"pat",text:txt,dec:patDec(),tag:"拍一拍",sys:false,delivered:"full",shown:txt,ts:now(),read:false};
+  th.push(m); S.lastActive=now(); save(); renderChat(true);
+  if(S.settings.sound) beep();
+  afterHerSend(m,false);                          // 跟他回你一样的流程：算一条、走倒计时
+}
+/* 加号 → 拍一拍：从库里挑一条发（双击头像是随机，这里是点名） */
+function openPatPicker(){
+  if(S.view!=="her"){ toast("梦角视角不能操作"); return; }
+  if(!curRole){ toast("先选个人"); return; }
+  const pool=patPool();
+  if(!pool.length){ toast("拍一拍库是空的"); return; }
+  const r=S.roles.find(x=>x.id===curRole)||{name:"他"};
+  const me=((S.me&&S.me.name)||"我");
+  const rows=pool.slice(0,40).map(function(t,i){
+    const txt=me+" "+String(t).replace(/\{user\}/g, r.name||"他");
+    return '<div class="opt" onclick="closeSheet();sendPatIdx('+i+')">'+esc(txt)+'</div>';
+  }).join("");
+  openSheet('<h3>拍一拍</h3><div class="hint">选一条发给他</div>'+rows);
+}
+function sendPatIdx(i){
+  if(!curRole || S.view!=="her") return;
+  if(herBlocked()) return;
+  const raw=patPool()[i];
+  if(!raw) return;
+  const r=S.roles.find(x=>x.id===curRole)||{name:"他"};
+  const me=((S.me&&S.me.name)||"我");
+  const txt=me+" "+String(raw).replace(/\{user\}/g, r.name||"他");
+  const th=threadOf(curRole);
+  const m={id:uid(),from:"her",type:"pat",text:txt,dec:patDec(),tag:"拍一拍",sys:false,delivered:"full",shown:txt,ts:now(),read:false};
+  th.push(m); S.lastActive=now(); save(); renderChat(true);
+  if(S.settings.sound) beep();
+  afterHerSend(m,false);
+}
+/* 他挑表情：面板里一格一格划过，最后停在一张，再发 */
+function hisStkPick(item, done){
+  const hp=document.getElementById("hisProc"), dock=document.getElementById("hisDock");
+  const ids=(typeof roleStkIds==="function"?roleStkIds(curRole):[])||[];
+  const list=ids.filter(function(id){ return imgById(id); }).slice(0,12);
+  if(!hp||!dock||!list.length||!hisProcOn()){ try{done();}catch(e){} return; }
+  const lock=Math.max(0, list.indexOf(item&&item.id));
+  hp.classList.add("on","typing"); hp.classList.remove("mirror");
+  dock.classList.add("show");
+  dock.innerHTML='<div class="dockg"><span class="gchip on">表情</span></div>'+
+    '<div class="dockl" style="overflow:hidden"><div class="stkg">'+list.map(function(id){
+      return '<div class="stkc"><img src="'+imgById(id)+'" alt=""></div>';
+    }).join("")+'</div></div>';
+  const cells=[].slice.call(dock.querySelectorAll(".stkc"));
+  const order=[];
+  for(let k=0;k<4+Math.floor(Math.random()*4);k++) order.push(Math.floor(Math.random()*list.length));
+  order.push(lock);
+  let i=0;
+  const fin=function(){
+    const tgt=cells[lock];
+    if(tgt) tgt.classList.add("tap");
+    setTimeout(function(){
+      dock.classList.remove("show");
+      try{ done(); }catch(e){}
+    }, 520);
+  };
+  const step=function(){
+    if(!hisProcOn()){ try{done();}catch(e){} return; }
+    cells.forEach(function(c){ c.classList.remove("pick"); });
+    if(i>=order.length){ fin(); return; }
+    const c=cells[order[i++]]; if(c) c.classList.add("pick");
+    setTimeout(step, 500+Math.random()*460);
+  };
+  setTimeout(step, 320);
+}
+/* 他也可以拍你：从他这个角色的专属库抽，空着就用「我的」那几条 */
+function hisPat(rid){
+  const r=(S.roles||[]).find(x=>x.id===rid)||{name:"他"};
+  const me=((S.me&&S.me.name)||"你");
+  let pool=rolePatPool(rid);
+  if(!pool.length) pool=patPool();
+  const raw=pool[Math.floor(Math.random()*pool.length)];
+  const txt=(r.name||"他")+" "+String(raw).replace(/\{user\}/g,me);
+  const th=threadOf(rid);
+  th.push({id:uid(),from:"him",type:"hispat",text:txt,dec:patDec(),delivered:"full",shown:txt,ts:now()});
+  save();
+  if(curRole===rid) renderChat(true);
+  if(S.settings.sound) beep();
+}
+function hisPatPct(){
+  const v=S.settings.hisPatChance;
+  return (v!=null && isFinite(v)) ? Math.max(0,Math.min(1,v)) : 0.08;   // 渡念里 pat 权重是 2%，这里给到 8% 才看得见
+}
+function maybeHisPat(rid){
+  const maxN=Math.max(1,Math.round(S.settings.replyCntMax||1));
+  if(hisCountThisRound(rid)>=maxN) return;         // 拍一拍也算他一条，满了就不拍
+  if(Math.random() > hisPatPct()) return;
+  hisPat(rid);
+}
+let ptaT=0, ptaN=null;
+document.addEventListener("click", function(ev){
+  const av=ev.target && ev.target.closest ? ev.target.closest("#chatAv,.mini-av") : null;
+  if(!av) return;
+  if(av.classList && av.classList.contains("mini-av") && av.getAttribute("data-who")!=="him") return;   // 只能拍对方
+  const chatOn=document.getElementById("v-chat") && document.getElementById("v-chat").classList.contains("active");
+  if(S.view!=="her"){ if(chatOn) toast("梦角视角不能操作"); return; }
+  if(!curRole || !chatOn) return;
+  const t=Date.now();
+  if(ptaN===av && t-ptaT<380){ ptaT=0; ptaN=null; ev.preventDefault(); ev.stopPropagation(); doPat(); }
+  else { ptaT=t; ptaN=av; }
+}, true);
 /* 正在输入中：顶上副标题闪一下 */
 let typingTimer=0;
 function showTyping(){
@@ -2504,10 +3361,28 @@ function typingAfter(ms){
 function armHisReply(delay, m){
   if(typingTimer) hideTyping();
   clearTimeout(hrTimer);
-  hrTimer=setTimeout(()=>{ hrTimer=0; hrAt=0; hideTyping(); hisReply(m); }, delay);
+  // 倒计时只是"最多等这么久"：真正的发送时刻在 35%~85% 之间再随机一次
+  const _fire=Math.max(2600, Math.min(delay-200, Math.round(delay*(0.35+Math.random()*0.5))));
+  hrTimer=setTimeout(function(){
+    // 只有"他确实正在敲字"才等打完，否则照发（表情/截图/没排上演出都不会卡住）
+    const _typing=(hisProcOn() && hpBusy && !hpTyped && S._hpPlan && S._hpPlan.kind==="text" && String(S._hpPlan.main||"").trim());
+    if(_typing){
+      window.__hpFireNow=true; hrTimer=0; hrAt=0; hideTyping();
+      setTimeout(function(){                            // 保险：万一演出没接上，3 秒后也照发
+        if(window.__hpFireNow){ window.__hpFireNow=false; try{ hisReply(m); }catch(e){} }
+      }, 3000);
+      return;
+    }
+    hrTimer=0; hrAt=0; hideTyping(); hisReply(m);
+  }, _fire);
   hrAt=now()+delay;
+  window.__hpFireTime=now()+_fire;
   S._hrTot=Math.max(1, Math.round(delay/1000));
   typingAfter(delay);
+  if(hisProcOn()){
+    try{ const _pl=planHisMsg(curRole); if(_pl){ _pl.rid=curRole; S._hpPlan=_pl; } }catch(e){}
+    try{ hisProcArm(delay); }catch(e){}    // 倒计时一开始就在翻字卡，后段边翻边打
+  }
 }
 function afterHerSend(m, sys){
   const lo=Math.min(S.settings.replyMin,S.settings.replyMax)*1000,
@@ -2534,6 +3409,9 @@ function fitAppH(){
   if(window.scrollY) window.scrollTo(0,0);
   const ml=document.getElementById("msglist");
   if(ml) ml.scrollTop=ml.scrollHeight;
+  const mh=document.getElementById("msglistHim");
+  if(mh) mh.scrollTop=mh.scrollHeight;
+  try{ syncDmScope(); }catch(e){}
 }
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize",fitAppH);
@@ -2546,6 +3424,12 @@ document.addEventListener("focusin",(e)=>{
 });
 document.addEventListener("focusout",()=>setTimeout(fitAppH,180));
 setTimeout(fitAppH,60);
+/* 他那边不摆常驻输入栏：跟他打字时才出现（两种模式一致） */
+function syncHisMirror(){
+  const hp=document.getElementById("hisProc");
+  if(!hp) return;
+  if(hp.classList.contains("mirror")) hp.classList.remove("on","mirror");
+}
 function syncBar(){
   const bar=document.getElementById("chatInputBar"), inp=document.getElementById("inputBox");
   if(!bar||!inp) return;
@@ -2560,7 +3444,8 @@ function syncBar(){
   const lockByMode = (hm==="stk");
   bar.classList.toggle("locked", !!g.locked);
   bar.classList.toggle("stkonly", !g.locked && lockByMode);   // 这轮只能发表情包：只锁打字
-  inp.disabled = !!g.locked || (!g.locked && lockByMode);     // 发满整条停用；只能发表情包时打字也停用
+  inp.disabled = !!g.locked;                                 // 只有发满才真禁
+  inp.readOnly = (!g.locked && lockByMode);                   // 只能发表情包时锁打字，但还能点（点了直接开表情）
   if(g.locked){ bar.classList.remove("stkonly"); try{ closeEmojiPanel(); closeCardDock(); }catch(e){} }
   const cb=document.getElementById("callBtn");
   if(cb) cb.style.display = ((hm==="call"||hmCall) && !g.locked) ? "" : "none";   // 电话键留着，想打就打
@@ -2579,6 +3464,17 @@ function syncBar(){
   } else {
     inp.placeholder = "说点什么…";
   }
+  // 这轮抽到弹幕式：只能用弹幕里的字卡，输入框停用
+  if(!g.locked && dmRoundOn()){
+    inp.disabled = false;
+    inp.readOnly = true;              // 不锁焦点：点一下还能把弹幕叫回来
+    bar.classList.add("dmonly");
+    inp.placeholder = "这轮用弹幕回 · 点飘过去的字卡";
+  } else {
+    inp.readOnly = false;
+    bar.classList.remove("dmonly");
+  }
+  try{ syncHisMirror(); }catch(e){}
 }
 function pushHer(text,tag,sys){
   if(S.view==="him") return;      // 他的视角不能发消息
@@ -2621,6 +3517,7 @@ function hisReply(src){
       setTimeout(step, gap);
     }else{
       hideTyping();                                 // 说完就把名字换回来
+      maybeHisPat(rid);                             // 偶尔也拍你一下（算他这一轮的一条）
     }
   };
   step();
@@ -2776,14 +3673,36 @@ function hisStkItem(rid){
   const fresh=pool.filter(x=>!recent.has(x.id));
   return pick(fresh.length?fresh:pool);
 }
+function planHisMsg(rid){
+  const all=hisPool(rid);
+  const stkC=S.settings.hisStkChance!=null?S.settings.hisStkChance:0.22;
+  const shotC=S.settings.shotChance!=null?S.settings.shotChance:0.09;
+  const r=Math.random();
+  if(r<stkC){ const it=hisStkItem(rid); if(it) return {kind:"stk", item:it}; }
+  if(r<stkC+shotC){ const sh=makeShot(rid); if(sh) return {kind:"shot", shot:sh}; }
+  if(!all.length) return {kind:"none"};
+  const main=S.settings.combineOn?combinePick(all):pick(all.map(c=>c.t));
+  const emoList=emojiActive();
+  const emoji=(emoList.length && Math.random() < (S.settings.emojiChance!=null?S.settings.emojiChance:0.12)) ? pick(emoList) : "";
+  // 打字 / 弹幕 各一半：弹幕就是他从飘过去的卡里随手抓一张
+  const mode=(S.settings.hisDanmakuRate!=null?S.settings.hisDanmakuRate:0.5) > Math.random() ? "danmaku" : "type";
+  return {kind:"text", main:main, emoji:emoji, mode:mode};
+}
+function takeHisPlan(rid){
+  const p=S._hpPlan; S._hpPlan=null;
+  return (p && (!rid || p.rid===rid)) ? p : null;
+}
 function pushHisOnce(rid, first){
   const all=hisPool(rid);
   const th=threadOf(rid);
+  const _pl=takeHisPlan(rid);
   // 他也会发表情包：从他自己 + 共用的表情包库抽一张，单独发一条（没有字卡也能发）
   const stkC=S.settings.hisStkChance!=null?S.settings.hisStkChance:0.22;
-  if(Math.random()<stkC){
-    const it=hisStkItem(rid);
+  if(_pl? _pl.kind==="stk" : Math.random()<stkC){
+    const it=(_pl&&_pl.item)?_pl.item:hisStkItem(rid);
     if(it){
+      const _pushStk=function(){
+      try{ hpReset(); }catch(e){}
       markReadAll(rid);
       th.push({id:uid(),from:"him",text:"",imgId:it.id,delivered:"full",shown:"",tag:"表情",ts:now()});
       if(first && revMode()){ mjRollRules(true); mjRollHis(); proArm(); mjIdleThink(rid); mjTidyHerCards(); }
@@ -2799,31 +3718,87 @@ function pushHisOnce(rid, first){
       save();
       if(curRole===rid) renderChat(true);
       if(S.settings.sound) beep();
+      };
+      if(hisProcOn() && _pl && _pl.kind==="stk" && !_pl.picked){ hisStkPick(it, _pushStk); return; }
+      _pushStk();
       return;
     }
   }
-  if(!all.length){ hideTyping(); return; }
-  const main = S.settings.combineOn ? combinePick(all) : pick(all.map(c=>c.t));   // 拼字卡开启时抽几张拼一句
-  const emoList=emojiActive();
-  const emoji = (emoList.length && Math.random() < (S.settings.emojiChance!=null?S.settings.emojiChance:0.12)) ? pick(emoList) : "";
-  markReadAll(rid);
-  if(first && revMode()) mjJudgeRound(rid, th.length, (hisPool(rid)&&lastHisText(rid))||"");
-  th.push({id:uid(),from:"him",text:main,emoji,ts:now(),delivered:"full",shown:main,cards:drawHisCards()});
-  // 他发完这一轮，条数和等待时间重新定（主动权在他）
-  if(first && revMode()){ mjRollRules(true); mjRollHis(); proArm(); mjIdleThink(rid); mjTidyHerCards(); }
-  // 按概率给你刚才那条贴个气泡（只在这次回复的第一条上试）
-  if(first && Math.random() < (S.settings.stickChance!=null?S.settings.stickChance:0.18)){
-    for(let i=th.length-2;i>=0;i--){
-      if(th[i].from==="her"){
-        th[i].stickers=th[i].stickers||[];
-        if(th[i].stickers.length<STICK_MAX) th[i].stickers.push({text:pick(STICK_DEF),by:"mj",ts:now()});
-        break;
-      }
+  // 他偶尔把刚聊的一段截成图发过来（聊天界面 / 梦角控制）
+  const shotC=S.settings.shotChance!=null?S.settings.shotChance:0.09;
+  if(_pl? _pl.kind==="shot" : Math.random()<shotC){
+    const sh=(_pl&&_pl.shot)?_pl.shot:makeShot(rid);
+    if(sh){
+      try{ hpReset(); }catch(e){}
+      markReadAll(rid);
+      th.push({id:uid(),from:"him",type:"shot",text:"",shot:sh,delivered:"full",shown:"",ts:now()});
+      if(first && revMode()){ mjRollRules(true); mjRollHis(); proArm(); mjIdleThink(rid); mjTidyHerCards(); }
+      save();
+      if(curRole===rid) renderChat(true);
+      if(S.settings.sound) beep();
+      return;
     }
   }
-  save();
-  if(curRole===rid) renderChat(true);
-  if(S.settings.sound) beep();
+  if(!all.length){ hideTyping(); try{ hpReset(); }catch(e){} return; }
+  let _pt=all.map(c=>c.t);
+  const _recent=th.filter(x=>x.from==="him" && x.text).slice(-2).map(x=>x.text);
+  if(_pt.length>2){ const _f=_pt.filter(t=>_recent.indexOf(t)<0); if(_f.length) _pt=_f; }
+  let main = (_pl&&_pl.kind==="text") ? _pl.main : (S.settings.combineOn ? combinePick(all) : pick(_pt));   // 拼字卡开启时抽几张拼一句
+  // 别跟上一条他说的话完全一样（连发两条同款很难看）
+  let _lastHim="";
+  for(let _i=th.length-1;_i>=0;_i--){ if(th[_i].from==="him" && th[_i].text){ _lastHim=th[_i].text; break; } }
+  if(_lastHim && main===_lastHim){
+    const _cand=(_pt||[]).filter(function(t){ return t && t!==_lastHim; });
+    if(_cand.length) main=_cand[Math.floor(Math.random()*_cand.length)];
+  }
+  const emoList=emojiActive();
+  const emoji = (_pl&&_pl.kind==="text") ? (_pl.emoji||"") : ((emoList.length && Math.random() < (S.settings.emojiChance!=null?S.settings.emojiChance:0.12)) ? pick(emoList) : "");
+  const _finish=function(){
+    markReadAll(rid);
+    if(first && revMode()) mjJudgeRound(rid, th.length, (hisPool(rid)&&lastHisText(rid))||"");
+    // 小概率：这句话到她那边会"串"成另一张卡（他那边仍是原文，无特效）
+    let altTxt=null;
+    const _altC=(S.settings.hisAltChance!=null?S.settings.hisAltChance:0.08);
+    if(main && Math.random()<_altC){
+      const _pool=(hisPool(rid)||[]).map(function(c){ return c&&c.t; }).filter(function(t){ return t && t!==main; });
+      if(_pool.length) altTxt=_pool[Math.floor(Math.random()*_pool.length)];
+    }
+    th.push({id:uid(),from:"him",text:main,emoji,altTxt:altTxt,ts:now(),delivered:"full",shown:main,cards:drawHisCards()});
+    // 他发完这一轮，条数和等待时间重新定（主动权在他）
+    if(first && revMode()){ mjRollRules(true); mjRollHis(); proArm(); mjIdleThink(rid); mjTidyHerCards(); }
+    // 按概率给你刚才那条贴个气泡（只在这次回复的第一条上试）
+    if(first && Math.random() < (S.settings.stickChance!=null?S.settings.stickChance:0.18)){
+      for(let i=th.length-2;i>=0;i--){
+        if(th[i].from==="her"){
+          th[i].stickers=th[i].stickers||[];
+          if(th[i].stickers.length<STICK_MAX) th[i].stickers.push({text:pick(STICK_DEF),by:"mj",ts:now()});
+          break;
+        }
+      }
+    }
+    save();
+    if(curRole===rid) renderChat(true);
+    if(S.settings.sound) beep();
+  };
+  if(hpTyped){                                  // 倒计时里已经当着你的面打完了：直接落
+    hpTyped=false;
+    try{ _finish(); }catch(e){}
+    try{ hpReset(); }catch(e){}
+    return;
+  }
+  if(hisProcOn()){
+    // 别紧接着再打一遍同一句：跟已发的最后一条、以及刚才屏幕上打的那句都比一下
+    const _prev=(function(){
+      for(let i=th.length-1;i>=0;i--){ if(th[i].from==="him" && th[i].text) return th[i].text; }
+      return "";
+    })();
+    const _seen=[_prev, window.__hpLastShown||""].filter(Boolean);
+    if(_seen.indexOf(String(main).trim())>=0){
+      const _c=(hisPool(rid)||[]).map(function(c){ return c&&c.t; }).filter(function(t){ return t && _seen.indexOf(t)<0; });
+      if(_c.length) main=_c[Math.floor(Math.random()*_c.length)];
+    }
+    hisProcPlay(main, emoji, _finish);
+  } else _finish();
 }
 
 /* ---------------- 更多面板 ---------------- */
@@ -2831,8 +3806,10 @@ function openMore(){
   // 挑字卡只在反向模式里开放；正常模式直接打字
   const cardCell = revMode()
     ? '<div class="mcell" onclick="closeSheet();openCards()">'+ic("cards",22)+'<span>字卡</span></div>' : '';
+  const patCell = (S.view==="her")
+    ? '<div class="mcell" onclick="closeSheet();openPatPicker()">'+ic("smile",22)+'<span>拍一拍</span></div>' : '';
   openSheet('<h3>更多</h3>'+
-    '<div class="mgrid">'+ cardCell +
+    '<div class="mgrid">'+ cardCell + patCell +
       '<div class="mcell" onclick="closeSheet();openChoice()">'+ic("choice",22)+'<span>抉择</span></div>'+
       '<div class="mcell" onclick="closeSheet();openCallMenu()">'+ic("phone",22)+'<span>通话</span></div>'+
     '</div>');
@@ -3227,6 +4204,7 @@ function pushTick(){
   if(readNoHold && now()-readNoHold < 30000) return; // 刚已读不回，别紧接着又冒出来
   const maxN=Math.max(1,Math.round(S.settings.replyCntMax||1));
   if(hisCountThisRound(rid)>=maxN) return;           // 这一轮他说的已经到上限了，不再补
+  if(Math.random() < hisPatPct()){ hisPat(rid); return; }   // 主动动作抽中"拍一拍"：不发言，改拍你一下
   if(!hisPool(rid).length) return;
   pushHisOnce(rid, true);
 }
@@ -3365,7 +4343,7 @@ function renderHome(){
       if(S.view==="him" && last.from==="her"){
         lastTxt = last.delivered==="lost" ? "▓▓▓▒░ 无法解析" : last.shown;
       } else {
-        lastTxt = last.text;
+        lastTxt = (last.from==="him" && last.altTxt) ? last.altTxt : last.text;
       }
       if(last.sys) lastTxt = "[系统] "+lastTxt;
     }
@@ -3401,6 +4379,7 @@ function openChat(id){
   document.getElementById("v-chat").classList.add("active");
   document.getElementById("tabbar").classList.add("hide");
   refreshChatHead();
+  try{ dualRatioApply(); }catch(e){}
   renderChat();
   try{ renderQuotaTip(); }catch(e){}
 }
@@ -3434,27 +4413,20 @@ function closeChat(){
   document.getElementById("tabbar").classList.remove("hide");
   renderHome();
 }
-function renderChat(scroll){
-  if(!curRole) return;
-  refreshChatHead();
-  const list=document.getElementById("msglist");
-  refreshBubAttr();
+function paintList(el, view, scroll){
+  if(!el || !curRole) return;
   let msgs=threadOf(curRole).slice();
-  // 只有梦女视角能筛，且只筛自己这边的：他发的一句话都不删
-  if(S.view==="her"){
-    // 只藏她自己那边不合条件的那部分，他说的全留着
+  if(view==="her"){
     if(filterMode==="sys")  msgs=msgs.filter(m=>m.from!=="her" || m.sys);
     if(filterMode==="mine") msgs=msgs.filter(m=>m.from!=="her" || !m.sys);
-  }else{
-    filterMode="all";
   }
-
   if(!msgs.length){
-    list.innerHTML='<div class="empty">这里还没有消息<br>发第一句试试</div>';
+    el.innerHTML = view==="him"
+      ? '<div class="empty">他那边还没有消息<br>你说一句，看看他收到什么</div>'
+      : '<div class="empty">这里还没有消息<br>发第一句试试</div>';
     return;
   }
-  let html="";
-  let lastDay="";
+  let html="", lastDay="";
   msgs.forEach(m=>{
     const d=new Date(m.ts);
     const key=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
@@ -3465,10 +4437,27 @@ function renderChat(scroll){
       html += '<div class="timemark">'+label+'</div>';
       lastDay=key;
     }
-    html += renderOne(m);
+    html += renderOne(m, view);
   });
-  list.innerHTML=html;
-  if(scroll!==false) list.scrollTop=list.scrollHeight;
+  const _n=msgs.length, _grow=(el._n===undefined)||(_n!==el._n);
+  el._n=_n;
+  el.innerHTML=html;
+  if(scroll!==false && _grow) el.scrollTop=el.scrollHeight;   // 有新消息：两边都跟到最新
+}
+function renderChat(scroll){
+  if(!curRole) return;
+  refreshChatHead();
+  refreshBubAttr();
+  paintList(document.getElementById("msglist"), S.view, scroll);
+  const vc=document.getElementById("v-chat");
+  const dualOn = !!S.dual && S.view==="her";
+  if(vc) vc.classList.toggle("dual", dualOn);
+  try{ applyDualBg(); }catch(e){}
+  if(!S.dual || S.view!=="her") { try{ hpReset(); }catch(e){} }
+  const top=document.getElementById("msglistHim");
+  if(top){
+    if(dualOn) paintList(top, "him", scroll); else top.innerHTML="";
+  }
   // 他那边：出现新的丢包，屏幕边缘闪一下
   if(S.view==="him"){
     let fresh=false;
@@ -3479,71 +4468,72 @@ function renderChat(scroll){
   }
   syncBar();
   renderCountdown();
+  try{ syncDmScope(); }catch(e){}
 }
 
 /* ---------------- 气泡皮肤（照渡念那套；可复制出去自己改） ---------------- */
 const SKINS={
-  fxzk:{name:"反向字卡（默认）",css:`#msglist .row.right .bubble:not(.lost):not(.chb){
+  fxzk:{name:"反向字卡（默认）",css:`.mlist .row.right .bubble:not(.lost):not(.chb){
   background: var(--bubble-her); color: var(--bubble-her-txt);
   border:1px solid rgba(255,255,255,.22); border-radius:18px; border-bottom-right-radius:7px;
   box-shadow:0 8px 22px rgba(20,24,30,.20), inset 0 1px 0 rgba(255,255,255,.20);
   backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%);
 }
-#msglist .row.left .bubble:not(.lost):not(.chb){
+.mlist .row.left .bubble:not(.lost):not(.chb){
   background: var(--card); color: var(--txt);
   border:1px solid rgba(255,255,255,.72); border-radius:18px; border-bottom-left-radius:6px;
   box-shadow:0 6px 18px rgba(20,24,30,.08);
   backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%);
 }`},
-  glass:{name:"渡念·玻璃拟态",css:`#msglist .row.right .bubble:not(.lost):not(.chb){
+  glass:{name:"渡念·玻璃拟态",css:`.mlist .row.right .bubble:not(.lost):not(.chb){
   background: rgba(139,92,246,.15); color: var(--txt);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border:1px solid rgba(139,92,246,.25); border-radius:16px; box-shadow:none;
 }
-#msglist .row.left .bubble:not(.lost):not(.chb){
+.mlist .row.left .bubble:not(.lost):not(.chb){
   background: rgba(255,255,255,.28); color: var(--txt);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border:1px solid rgba(255,255,255,.45); border-radius:16px; box-shadow:none;
 }`},
-  gradient:{name:"渡念·渐变梦幻",css:`#msglist .row.right .bubble:not(.lost):not(.chb){
+  gradient:{name:"渡念·渐变梦幻",css:`.mlist .row.right .bubble:not(.lost):not(.chb){
   background: linear-gradient(135deg,#667eea,#764ba2); color:#fff;
   border:0; border-radius:20px 20px 4px 20px; box-shadow:0 2px 12px rgba(120,130,150,.3);
 }
-#msglist .row.left .bubble:not(.lost):not(.chb){
+.mlist .row.left .bubble:not(.lost):not(.chb){
   background: linear-gradient(135deg,#ffecd2,#fcb69f); color:#333;
   border:0; border-radius:20px 20px 20px 4px; box-shadow:0 2px 12px rgba(120,130,150,.2);
 }`},
-  neon:{name:"渡念·霓虹发光",css:`#msglist .row.right .bubble:not(.lost):not(.chb){
+  neon:{name:"渡念·霓虹发光",css:`.mlist .row.right .bubble:not(.lost):not(.chb){
   background: rgba(139,92,246,.10); color: var(--txt);
   border:1px solid #8b5cf6; border-radius:14px;
   box-shadow:0 0 8px rgba(139,92,246,.4), inset 0 0 8px rgba(139,92,246,.1);
 }
-#msglist .row.left .bubble:not(.lost):not(.chb){
+.mlist .row.left .bubble:not(.lost):not(.chb){
   background: rgba(59,130,246,.10); color: var(--txt);
   border:1px solid #3b82f6; border-radius:14px;
   box-shadow:0 0 8px rgba(59,130,246,.4), inset 0 0 8px rgba(59,130,246,.1);
 }`},
-  minimal:{name:"渡念·极简无框",css:`#msglist .row.right .bubble:not(.lost):not(.chb){
+  minimal:{name:"渡念·极简无框",css:`.mlist .row.right .bubble:not(.lost):not(.chb){
   background: transparent; color: var(--txt); border:0; border-radius:0;
   padding-left:0; padding-right:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
 }
-#msglist .row.left .bubble:not(.lost):not(.chb){
+.mlist .row.left .bubble:not(.lost):not(.chb){
   background: transparent; color: var(--txt); border:0; border-radius:0;
   padding-left:0; padding-right:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
 }`},
-  cute:{name:"渡念·可爱圆润",css:`#msglist .row.right .bubble:not(.lost):not(.chb){
+  cute:{name:"渡念·可爱圆润",css:`.mlist .row.right .bubble:not(.lost):not(.chb){
   background: linear-gradient(135deg,#a78bfa,#c084fc); color:#fff; border:0;
   border-radius:24px 24px 6px 24px; box-shadow:0 4px 15px rgba(167,139,250,.35);
 }
-#msglist .row.left .bubble:not(.lost):not(.chb){
+.mlist .row.left .bubble:not(.lost):not(.chb){
   background:#fef3c7; color:#92400e; border:0;
   border-radius:24px 24px 24px 6px; box-shadow:0 2px 8px rgba(254,243,199,.5);
 }`},
-  dark:{name:"渡念·暗夜深邃",css:`#msglist .row.right .bubble:not(.lost):not(.chb){
+  dark:{name:"渡念·暗夜深邃",css:`.mlist .row.right .bubble:not(.lost):not(.chb){
   background: linear-gradient(135deg,#1e1b4b,#312e81); color:#e0e7ff;
   border:1px solid rgba(156,39,176,.3); border-radius:16px;
 }
-#msglist .row.left .bubble:not(.lost):not(.chb){
+.mlist .row.left .bubble:not(.lost):not(.chb){
   background: linear-gradient(135deg,#1f2937,#374151); color:#d1d5db;
   border:1px solid rgba(75,85,99,.5); border-radius:16px;
 }`}
@@ -3612,12 +4602,12 @@ function bubbleLibItem(id){ return ((S&&S.bubbles)||[]).find(b=>b&&b.id===id)||n
 function cssForRight(css){
   const p=parseBubbleRules(css);
   const body=p.both.concat(p.right).join(";");
-  return body ? '#msglist .row.right .bubble:not(.lost):not(.chb){'+body+'}' : "";
+  return body ? '.mlist .row.right .bubble:not(.lost):not(.chb){'+body+'}' : "";
 }
 function cssForLeft(css){
   const p=parseBubbleRules(css);
   const body=p.both.concat(p.left).join(";");
-  return body ? '#msglist .row.left .bubble:not(.lost):not(.chb){'+body+'}' : "";
+  return body ? '.mlist .row.left .bubble:not(.lost):not(.chb){'+body+'}' : "";
 }
 function bubbleCandidates(){
   const out=[];
@@ -3662,13 +4652,13 @@ function applyBubbleLibCss(){
   const el=document.getElementById("hisSkinCSS");
   if(!el) return;
   const FS=bubFS();
-  const fsLock='#msglist .bubble:not(.chb){font-size:'+FS+'px !important;line-height:1.55 !important;letter-spacing:.1px !important;font-weight:400 !important}\n'+
-    '#msglist .bubble:not(.chb) .qbar,#msglist .bubble:not(.chb) .delivtag,#msglist .bubble:not(.chb) .sysflag,'+
-    '#msglist .bubble:not(.chb) .wcard,#msglist .bubble:not(.chb) .mcard,#msglist .bubble:not(.chb) .mcard b,'+
-    '#msglist .bubble:not(.chb) .mcard span{font-size:'+Math.max(9,Math.round(FS*0.72*10)/10)+'px !important;line-height:1.45 !important}\n'+
-    '#msglist .bubble:not(.chb) .mtag,#msglist .bubble:not(.chb) .mtag span{font-size:10px !important;line-height:1.4 !important}\n';
-  const BASE={left:'#msglist[data-bub="{id}"] .row.left .bubble:not(.lost):not(.chb)',
-              right:'#msglist[data-bub="{id}"] .row.right .bubble:not(.lost):not(.chb)'};
+  const fsLock='.mlist .bubble:not(.chb){font-size:'+FS+'px !important;line-height:1.55 !important;letter-spacing:.1px !important;font-weight:400 !important}\n'+
+    '.mlist .bubble:not(.chb) .qbar,.mlist .bubble:not(.chb) .delivtag,.mlist .bubble:not(.chb) .sysflag,'+
+    '.mlist .bubble:not(.chb) .wcard,.mlist .bubble:not(.chb) .mcard,.mlist .bubble:not(.chb) .mcard b,'+
+    '.mlist .bubble:not(.chb) .mcard span{font-size:'+Math.max(9,Math.round(FS*0.72*10)/10)+'px !important;line-height:1.45 !important}\n'+
+    '.mlist .bubble:not(.chb) .mtag,.mlist .bubble:not(.chb) .mtag span{font-size:10px !important;line-height:1.4 !important}\n';
+  const BASE={left:'.mlist[data-bub="{id}"] .row.left .bubble:not(.lost):not(.chb)',
+              right:'.mlist[data-bub="{id}"] .row.right .bubble:not(.lost):not(.chb)'};
   const emit=(base,suf,ps,bodies)=>{
     let t=bubInlineUrls((ps ? bodies : bodies.map(bubGuardBody)).join(";").replace(/;+$/,""));
     if(!ps){
@@ -3720,6 +4710,8 @@ function refreshBubAttr(){
   let id = (S.view==="him" && rr.bubbleHim) ? rr.bubbleHim : rr.bubbleHer;
   if(id && !bubbleById(id)) id = (rr.bubbleHer && bubbleById(rr.bubbleHer)) ? rr.bubbleHer : "";
   m.dataset.bub = id || "";
+  const mh=document.getElementById("msglistHim");
+  if(mh) mh.dataset.bub = (rr.bubbleHim && bubbleById(rr.bubbleHim)) ? rr.bubbleHim : "";
 }
 function bubbleAssign(r){
   const lib=bubbleCandidates();
@@ -3861,8 +4853,8 @@ const BUBBLE_TEMPLATE = `/* 反向字卡 · 聊天气泡格式模板
    用法：整段发给 AI，让它只改花括号里的值，选择器和属性名都别动。
         改完整段贴回 App「美化 → 聊天气泡 → 自定义」下面的框里，点应用就生效。
    两个选择器：
-     #msglist .row.right .bubble   我发出去的那条（右侧）
-     #msglist .row.left  .bubble   他发来的那条（左侧）
+     .mlist .row.right .bubble   我发出去的那条（右侧）
+     .mlist .row.left  .bubble   他发来的那条（左侧）
      :not(.lost):not(.chb) 只作用于普通气泡，损坏/抉择卡有自己的样式，别去掉它
    可以直接用的 css 变量（跟着主题色自动变）：
      var(--bubble-her)      我的气泡底色（渐变）
@@ -3870,7 +4862,7 @@ const BUBBLE_TEMPLATE = `/* 反向字卡 · 聊天气泡格式模板
      var(--card)            卡片底   var(--txt) 正文色
      var(--sub)             次要文字 var(--pri) 主题色
 */
-#msglist .row.right .bubble:not(.lost):not(.chb){
+.mlist .row.right .bubble:not(.lost):not(.chb){
   background: var(--bubble-her);
   color: var(--bubble-her-txt);
   border: 1px solid rgba(255,255,255,.22);
@@ -3883,7 +4875,7 @@ const BUBBLE_TEMPLATE = `/* 反向字卡 · 聊天气泡格式模板
   backdrop-filter: blur(18px) saturate(170%);
   -webkit-backdrop-filter: blur(18px) saturate(170%);
 }
-#msglist .row.left .bubble:not(.lost):not(.chb){
+.mlist .row.left .bubble:not(.lost):not(.chb){
   background: var(--card);
   color: var(--txt);
   border: 1px solid rgba(255,255,255,.72);
@@ -3938,32 +4930,144 @@ function markReadAll(rid){
   if(ch) save();
 }
 
-function renderOne(m){
+/* ---------------- 他会截屏 ---------------- */
+function shotClock(ts){
+  const d=new Date(ts||Date.now()), p2=n=>String(n).padStart(2,"0");
+  return p2(d.getHours())+":"+p2(d.getMinutes());
+}
+function shotRows(rid, n){
+  const th=threadOf(rid).filter(m=>m.type!=="shot" && !m.recalled);
+  const out=[];
+  for(let i=th.length-1;i>=0 && out.length<n;i--){
+    const m=th[i];
+    if(m.type==="pat"||m.type==="hispat"||m.type==="call"||m.type==="choice") continue;
+    const r={from:m.from, text:m.text||"", emoji:m.emoji||"", imgId:m.imgId||"", delivered:m.delivered||"full", shown:m.shown||m.text||""};
+    if(!r.text && !r.emoji && !r.imgId) continue;
+    out.unshift(r);
+  }
+  return out;
+}
+function rulerSnapshot(){
+  const st=S.settings, c=proCfg(), h=herPushCfg();
+  return [
+    ["她的规矩",""],
+    ["她能主动发消息", c.allow?"能":"不能"],
+    ["她的条数", c.min+"～"+c.max+" 条"],
+    ["她的回复时间", c.wMin+"～"+c.wMax+" 秒"],
+    ["她的主动消息", h.on?("开 · "+h.lo+"～"+h.hi+" 秒一条"):"关"],
+    ["自由回复", st.freeReply?"开 · 能自己打字":"关 · 只能挑字卡"],
+    ["他的规矩",""],
+    ["他的回复延迟", Math.min(S.settings.replyMin,S.settings.replyMax)+"～"+Math.max(S.settings.replyMin,S.settings.replyMax)+" 秒"],
+    ["他一次回几条", (S.settings.replyCntMin||1)+"～"+(S.settings.replyCntMax||1)+" 条"]
+  ];
+}
+function makeShot(rid, forceKind){
+  const kind = forceKind || (Math.random()<0.76 ? "chat" : "ruler");
+  if(kind==="ruler") return {kind:"ruler", t:now(), rows:rulerSnapshot()};
+  const n=4+Math.floor(Math.random()*4);
+  const rows=shotRows(rid, n);
+  if(rows.length<2) return null;         // 太少不截
+  return {kind:"chat", t:now(), rows:rows};
+}
+function scAvHtml(rid, mine){
+  if(mine){
+    const r=(S.roles||[]).find(x=>x.id===rid)||{name:"他"};
+    if(r.avatar) return '<div class="sc-av"><img src="'+r.avatar+'"></div>';
+    return '<div class="sc-av">'+esc(String(r.name||"他").slice(0,1))+'</div>';
+  }
+  const me=S.me||{};
+  if(me.avatar) return '<div class="sc-av"><img src="'+me.avatar+'"></div>';
+  return '<div class="sc-av">'+esc(String(me.name||"我").slice(0,1))+'</div>';
+}
+function shotCardHtml(shot, rid, full){
+  if(!shot) return "";
+  if(__SHOTN>600){ __SHOTMAP={}; __SHOTN=0; }
+  const _key="sk"+(++__SHOTN);
+  __SHOTMAP[_key]={shot:shot, rid:rid};
+  let body="";
+  if(shot.kind==="ruler"){
+    const all=shot.rows||[];
+    const rows = full ? all : all.slice(0,5);
+    body='<div class="sc-head">梦角控制</div><div class="sc-ruler">'+rows.map(r=>
+      r[1] ? ('<div class="sc-rrow"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>')
+           : ('<div class="sc-rsec">'+esc(r[0])+'</div>')
+    ).join("")+(full?"":(all.length>rows.length?'<div class="sc-rsec">…点开看剩下的 '+(all.length-rows.length)+' 项</div>':''))+'</div>';
+  }else{
+    // 这张图是他手机里截的：标题该写"他正在聊的那个人"，也就是你的昵称
+    const nm=((S.me&&S.me.name)||"").trim()||"你";
+    body='<div class="sc-head">'+esc(nm)+'</div><div class="sc-chat">'+(shot.rows||[]).map(r=>{
+      const mine=r.from==="him";
+      let b="";
+      if(r.imgId){
+        const src=imgById(r.imgId);
+        b='<div class="sc-bub sc-media">'+(src?'<img src="'+src+'">':'图片')+'</div>';
+      }else if(!r.text && r.emoji){
+        b='<div class="sc-bub sc-emo">'+esc(r.emoji)+'</div>';
+      }else{
+        const lost=(!mine && r.delivered==="lost");
+        const txt=(!mine && r.delivered!=="full" && r.shown) ? r.shown : r.text;
+        b='<div class="sc-bub'+(lost?" sc-lost":"")+'">'+esc(txt||"")+(r.emoji?' <em>'+esc(r.emoji)+'</em>':'')+'</div>';
+      }
+      return '<div class="sc-row '+(mine?"mine":"their")+'">'+scAvHtml(rid,mine)+b+'</div>';
+    }).join("")+'</div>';
+  }
+  return '<div class="shotcard'+(shot.kind==="ruler"?" sc-ruler-shot":"")+'" onclick="event.stopPropagation();openShotView(\''+_key+'\')">'+
+    '<div class="sc-bar"><span>'+shotClock(shot.t)+'</span><span class="sc-sig">▮▮▮ ⌁</span></div>'+
+    '<div class="sc-screen">'+body+'</div>'+
+    '<div class="sc-cap">'+(shot.kind==="ruler"?"设置界面截图 · 梦角控制":"聊天记录截图")+'</div>'+
+    '<div class="sc-more">点开看全图</div>'+
+  '</div>';
+}
+let __SHOTMAP={}, __SHOTN=0;
+function openShotView(key){
+  const v=document.getElementById("shotView"), sh=document.getElementById("shotShell");
+  const rec=__SHOTMAP[key];
+  if(!v||!sh||!rec) return;
+  sh.innerHTML=shotCardHtml(rec.shot, rec.rid, true);
+  const c=sh.querySelector(".shotcard"); if(c) c.setAttribute("onclick","");
+  v.classList.add("on");
+  sh.scrollTop=0;
+}
+function closeShotView(){ const v=document.getElementById("shotView"); if(v) v.classList.remove("on"); }
+function renderOne(m, view){
+  view = view || S.view;
   if(m.type==="call") return '<div class="callrec">'+esc(m.text)+'</div>';
-  if(m.type==="pat") return '<div class="msg-pat"><span class="patd">♡</span>'+esc(m.text)+'<span class="patd">♡</span></div>';
+  if(m.type==="shot"){
+    const right = (view!=="her");           // 她视角：他发的在左；他视角：在右
+    const srole=S.roles.find(r=>r.id===curRole)||{name:"他"};
+    const sav = srole.avatar
+      ? '<div class="mini-av" data-who="him" style="background:rgba(255,255,255,.6);overflow:hidden"><img src="'+srole.avatar+'" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
+      : '<div class="mini-av" data-who="him" style="background:var(--pri-grad)">'+esc((srole.name||"他").slice(0,1))+'</div>';
+    return '<div class="row shotrow '+(right?"right":"left")+'"><div class="bwrap shotcol">'+shotCardHtml(m.shot, curRole)+'</div>'+sav+'</div>';
+  }
+  if(m.type==="pat"||m.type==="hispat"){
+    const dd=m.dec||patDec();
+    return '<div class="msg-pat"><span class="patd">'+esc(dd)+'</span>'+esc(m.text)+'<span class="patd">'+esc(dd)+'</span></div>';
+  }
   if(m.type==="choice") return choiceMsgHtml(m);
   const isHer = m.from==="her";
-  const right = S.view==="her" ? isHer : !isHer;   // 他的视角时左右镜像
+  const right = view==="her" ? isHer : !isHer;   // 他的视角时左右镜像
   const cls = right?"row right":"row left";
   const role=S.roles.find(r=>r.id===curRole)||{name:"他",color:"#3F444C"};
   // 头像跟着"是谁"走，不跟着左右走
-  const glitch = (S.view==="him" && !isHer && (m.id.charCodeAt(0)+m.id.charCodeAt(1))%6===0) ? " glitch" : "";
+  const glitch = (view==="him" && !isHer && (m.id.charCodeAt(0)+m.id.charCodeAt(1))%6===0) ? " glitch" : "";
   const avInner = isHer
     ? meAvHtml()
     : (role.avatar
-        ? '<div class="mini-av" style="background:rgba(255,255,255,.6);overflow:hidden"><img src="'+role.avatar+'" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
-        : '<div class="mini-av'+glitch+'" style="background:var(--pri-grad)">'+esc(role.name.slice(0,1))+'</div>');
+        ? '<div class="mini-av" data-who="him" style="background:rgba(255,255,255,.6);overflow:hidden"><img src="'+role.avatar+'" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
+        : '<div class="mini-av'+glitch+'" data-who="him" style="background:var(--pri-grad)">'+esc(role.name.slice(0,1))+'</div>');
 
-  let body="", bubbleCls="";
+  let body="", bubbleCls="", altShown=false;
 
   if(m.type==="voice"){
     body = voiceBubbleHtml(m);
-  } else if(S.view==="her"){
-    // 梦女视角：只看到自己说了什么
+  } else if(view==="her"){
+    // 梦女视角：只看到自己说了什么（他那边偶尔会"串"成另一句，到她这就成了那句）
     if(imgOf(m)) body = '<img class="mimg" src="'+imgOf(m)+'">';
     else if(!m.text && m.emoji) body = '<span class="bigemo">'+esc(m.emoji)+'</span>';
+    else if(m.from==="him" && m.altTxt) { body = esc(m.altTxt); altShown=true; }
     else body = esc(m.text);
-    if(!isHer && m.emoji) body += '<span class="memoj">'+esc(m.emoji)+'</span>';
+    if(!isHer && m.emoji && !altShown) body += '<span class="memoj">'+esc(m.emoji)+'</span>';
     if(!isHer && m.act) body += '<div style="font-size:11px;opacity:.6;margin-top:5px">'+esc(m.act)+'</div>';
   } else {
     // 他的视角：看到的是送达后的样子
@@ -4001,7 +5105,7 @@ function renderOne(m){
   // 送达状态：扭曲 / 碎片 / 丢失，标在气泡左上角
   const DN_LABEL={distorted:"扭曲",partial:"碎片",lost:"丢失",cut:"残缺"};
   const qbar = m.quote ? '<div class="qbar">'+esc(m.quote.text)+'</div>' : "";
-  const dtag = (S.view==="her" && isHer && m.delivered && m.delivered!=="full")
+  const dtag = (view==="her" && isHer && m.delivered && m.delivered!=="full")
     ? '<span class="delivtag">'+DN_LABEL[m.delivered]+'</span>' : "";
 
   // 贴气泡
@@ -4011,20 +5115,20 @@ function renderOne(m){
       ).join("")+'</div>'
     : "";
   // 情绪字卡（他的消息才有）：照渡念格式，淡粉胶囊 + 类型前缀，平铺不旋转
-  const cards = (!isHer && m.cards && m.cards.length)
+  const cards = (!isHer && !altShown && m.cards && m.cards.length)
     ? '<div class="mcards">'+m.cards.map(c=>
         '<span class="mcard"><b>'+esc(c.k||"情绪")+'</b><span>'+esc(c.t)+'</span></span>'
       ).join("")+'</div>'
     : "";
 
   // 来源小标签：只在梦女视角、自己这边的消息上
-  const srcTag = (S.view==="her" && isHer)
+  const srcTag = (view==="her" && isHer)
     ? '<div class="mtag"><span class="srcchip'+(m.sys?" sys":"")+'">'+(m.sys?"系统发送":"我发的")+'</span></div>'
     : "";
 
   // 时间戳：他的视角里"没送达"的消息，时间本身就是坏的，用气泡里的坏时间戳替掉
-  const tsTxt = (S.view==="him" && isHer && m.delivered==="lost") ? "" : hm(m.ts);
-  const rdMark = (S.view==="her" && isHer) ? '<span class="rdmark'+(m.read?" on":"")+'">'+(m.read?"已读":"未读")+'</span>' : "";
+  const tsTxt = (view==="him" && isHer && m.delivered==="lost") ? "" : hm(m.ts);
+  const rdMark = (view==="her" && isHer) ? '<span class="rdmark'+(m.read?" on":"")+'">'+(m.read?"已读":"未读")+'</span>' : "";
   const stamp = (tsTxt||rdMark)
     ? '<div class="bmeta">'+(tsTxt?'<div class="mts">'+tsTxt+'</div>':'')+rdMark+'</div>' : "";
 
@@ -4204,6 +5308,7 @@ function openChatMenu(){
     '<div class="hint">只影响「'+esc(nm)+'」，每个角色的背景各自独立。</div>'+
     begEntry+
     mjEntry+
+    '<div class="opt" onclick="toggleDual()">双向视角<span>'+(S.dual?"已开 · 点关":"上下分屏，同时看两边")+'</span></div>'+
     ((revMode() && S.view!=="him")?'<div class="opt" onclick="closeSheet();openPlea()">提个申请<span>›</span></div>':'')+
     ((revMode() && S.view!=="him")?'<div class="opt" onclick="closeSheet();openHisJudge()">他怎么看<span>›</span></div>':'')+
     '<div class="secttl">聊天背景 <span class="secsub">'+((S.view==="him")?"放两张以上就每次随机换":"点一张就换你这边的")+'</span></div>'+
@@ -4212,6 +5317,16 @@ function openChatMenu(){
     (S.view==="him"
       ? '<div class="hint">他的视角看到的本来就是全部</div>'
       : opts.map(o=>'<div class="opt '+(filterMode===o[0]?"on":"")+'" onclick="setFilter(\''+o[0]+'\')">'+o[1]+'<span>'+(filterMode===o[0]?"✓":"")+'</span></div>').join("")));
+}
+function toggleDual(){
+  S.dual=!S.dual; save(); closeSheet();
+  if(S.dual && S.view!=="her"){ S.view="her"; save(); applyView(true); }
+  try{ dualRatioApply(); }catch(e){}
+  if(curRole) renderChat();
+  stopDanmu();                                        // 先清掉旧弹幕，别让它停在错的位置
+  if(dockOpen && dockMode==="danmu") renderDock();     // 面板开着弹幕：按新区域重铺
+  setTimeout(syncDmScope,60);
+  toast(S.dual?"双向视角：开 · 上他下你":"双向视角：关");
 }
 function pickChatBg(){
   const r=chatRole(); if(!r) return;
@@ -4406,14 +5521,100 @@ function delRole(id){
 }
 /* ---------------- 字卡管理 ---------------- */
 let manageTab="cards", cardSearch="", emojiManage=false, emojiSel=[], stickerManage=false;
-function openCardManage(){ openSheet(manageTab==="emoji" ? emojiPanel() : (manageTab==="idle" ? idlePanel() : cardPanel())); }
+function openCardManage(){ openSheet(manageTab==="emoji" ? emojiPanel() : (manageTab==="idle" ? idlePanel() : (manageTab==="pat" ? patPanel() : cardPanel()))); }
 function switchManageTab(t){ manageTab=t; cardSearch=""; emojiSel=[]; openCardManage(); }
 function manageTabs(){
   return '<div class="mgr-tabs">'+
     '<span class="mgt '+(manageTab==="cards"?"on":"")+'" onclick="switchManageTab(\'cards\')">字卡</span>'+
     '<span class="mgt '+(manageTab==="emoji"?"on":"")+'" onclick="switchManageTab(\'emoji\')">Emoji 表情</span>'+
     '<span class="mgt '+(manageTab==="idle"?"on":"")+'" onclick="switchManageTab(\'idle\')">闲置字卡库</span>'+
+    '<span class="mgt '+(manageTab==="pat"?"on":"")+'" onclick="switchManageTab(\'pat\')">拍一拍库</span>'+
     '</div>';
+}
+/* ---------------- 拍一拍库（照渡念：全局池 + 角色专属池 + 装饰符号） ---------------- */
+const PAT_DEF=["揉了揉{user}的头发","轻轻戳了戳{user}","偷偷看了{user}一眼","拍了拍{user}的头","抱住了{user}"];
+const PAT_DECS=["♡","✧","·","~","❋","✦"];
+let patRoleId="";
+function patPool(){
+  const st=S.settings;
+  if(!Array.isArray(st.patPool)||!st.patPool.length){ st.patPool=PAT_DEF.slice(); }
+  return st.patPool;
+}
+function patDec(){ return (S.settings&&S.settings.patDec)||"♡"; }
+function rolePatPool(rid){
+  const r=(S.roles||[]).find(x=>x.id===rid);
+  if(!r) return [];
+  if(!Array.isArray(r.pat)) r.pat=[];
+  return r.pat;
+}
+function switchPatRole(id){ patRoleId=id; openCardManage(); }
+function patSec(t,sub){
+  return '<div style="display:flex;align-items:baseline;gap:6px;margin:14px 0 7px">'+
+    '<b style="font-size:13px;color:var(--txt)">'+esc(t)+'</b>'+
+    (sub?'<span style="font-size:11px;color:var(--sub)">'+esc(sub)+'</span>':'')+'</div>';
+}
+function patRows(arr,scope){
+  if(!arr.length) return '<div class="hint">还空着</div>';
+  return arr.map(function(t,i){
+    return '<div class="wcrow"><div class="wcinfo"><div class="wctx">'+esc(t)+'</div></div>'+
+      (himROonly()?'':'<div class="wcops"><span class="wcop del" onclick="patDel('+scope+','+i+')">'+ic("close",17)+'</span></div>')+'</div>';
+  }).join("");
+}
+function patAddRow(scope,ph){
+  if(himROonly()) return '';
+  return '<div class="addrow"><textarea class="ta2" id="patNew'+scope+'" placeholder="'+ph+'"></textarea>'+
+    '<div class="addbtncol"><button class="addbtn" onclick="patAdd('+scope+')">添加</button></div></div>';
+}
+function patPanel(){
+  const pool=patPool();
+  if(!patRoleId && S.roles && S.roles.length) patRoleId=S.roles[0].id;
+  const r=(S.roles||[]).find(x=>x.id===patRoleId)||null;
+  const rp=r?rolePatPool(r.id):[];
+  return '<h3>字卡管理</h3>'+manageTabs()+
+    '<div class="hint">文案里的 {user} = 被拍的人，发出去自动换成名字；一行一条</div>'+
+    patSec('我的拍一拍','我拍他的时候，随机抽一条')+
+    patRows(pool,0)+patAddRow(0,'每行一条，如：拍了拍{user}的头')+
+    patSec('他的拍一拍','他拍我的时候，抽这个角色的专属文案')+
+    '<div class="gwrap"><div class="grouprow">'+
+      (S.roles||[]).map(function(x){ return '<div class="gtag '+(x.id===patRoleId?"on":"")+'" onclick="switchPatRole(\''+x.id+'\')">'+esc(x.name)+'</div>'; }).join("")+
+    '</div></div>'+
+    (r? (rp.length?patRows(rp,1):'<div class="hint">没给他配，空着就用「我的」那几条</div>')+patAddRow(1,'如：摸了摸{user}的头（{user}=你的名字）')
+      : '<div class="hint">还没有角色</div>')+
+    patSec('装饰符号','拍一拍两边各加一个')+
+    '<div class="gwrap"><div class="grouprow">'+
+      PAT_DECS.map(function(d){ return '<div class="gtag '+(d===patDec()?"on":"")+'" onclick="patSetDec(\''+d+'\')">'+esc(d)+'</div>'; }).join("")+
+      (PAT_DECS.indexOf(patDec())<0 ? '<div class="gtag on">'+esc(patDec())+'</div>' : '')+
+    '</div></div>'+
+    '<div class="addrow"><input class="srch" id="patDecIn" placeholder="自定义一个符号" style="margin:0 8px 0 0"><div class="addbtncol"><button class="addbtn" onclick="patAddDec()">用这个</button></div></div>';
+}
+function patAdd(scope){
+  const el=document.getElementById("patNew"+scope);
+  if(!el) return;
+  const lines=String(el.value||"").split("\n").map(function(x){return x.trim();}).filter(function(x){return x;});
+  if(!lines.length) return;
+  const arr = scope===0 ? patPool() : rolePatPool(patRoleId);
+  if(scope!==0 && !patRoleId){ toast("先选一个角色"); return; }
+  const _norm=function(x){ return String(x).replace(/[\s\u3000]+/g," ").trim(); };
+  let n=0;
+  lines.forEach(function(t){
+    const v=_norm(t);
+    if(!v) return;
+    if(!arr.some(function(x){ return _norm(x)===v; })){ arr.push(v); n++; }
+  });
+  save(); patRoleId=patRoleId||((S.roles[0]||{}).id||""); openCardManage();
+  toast(n?("加了 "+n+" 条"):"都是重复的");
+}
+function patDel(scope,i){
+  const arr = scope===0 ? patPool() : rolePatPool(patRoleId);
+  if(i<0||i>=arr.length) return;
+  arr.splice(i,1); save(); openCardManage();
+}
+function patSetDec(d){ S.settings.patDec=d; save(); openCardManage(); }
+function patAddDec(){
+  const el=document.getElementById("patDecIn");
+  const v=String((el&&el.value)||"").trim().slice(0,2);
+  if(!v) return;
+  S.settings.patDec=v; save(); openCardManage();
 }
 function cardFilter(){
   const arr=libArr();
@@ -4807,7 +6008,9 @@ function epAllGroups(){
 function toggleEmojiPanel(){
   if(S.view==="him"){ toast("他的视角不能发"); return; }
   if(!curRole){ toast("先选个人"); return; }
-  if(revMode() && S.view==="her" && herGate().locked){ toast(herGate().why||"这轮发满了，等他回"); return; }
+  if(revMode() && S.view==="her" && herGate().locked){
+    if(herModeOf()!=="stk"){ toast(herGate().why||"这轮发满了，等他回"); return; }
+  }
   if(herModeLock()==="stk"){ /* 他这轮就要表情包，放行 */ }
   const p=document.getElementById("emojiPanel");
   if(!p) return;
@@ -5758,7 +6961,21 @@ function openProb(){
     '<div class="hint">他回你话的时候顺手做的小动作，各自独立，拖到 0 就不做。</div>'+
     probRow("他给你贴气泡","stickChance",Math.round((st.stickChance!=null?st.stickChance:0.18)*100),"回你话的时候，顺手在你上一条消息上贴一个气泡。")+
     probRow("他回复带表情包","emojiChance",Math.round((st.emojiChance!=null?st.emojiChance:0.12)*100),"从他的表情包库里随机带一个表情，贴在气泡末尾。")+
-    probRow("他发表情包","hisStkChance",Math.round((st.hisStkChance!=null?st.hisStkChance:0.22)*100),"从他自己和共用的表情包库里抽一张，单独发一条。"));
+    probRow("他发表情包","hisStkChance",Math.round((st.hisStkChance!=null?st.hisStkChance:0.22)*100),"从他自己和共用的表情包库里抽一张，单独发一条。")+
+    probRow("他发截图","shotChance",Math.round((st.shotChance!=null?st.shotChance:0.09)*100),"把你们刚聊的一段截成图发给你；他发朋友圈时也可能带上。")+
+    (function(){
+      let cnt=0;
+      try{
+        const seen=new Set();
+        (typeof roleStkIds==="function"&&curRole?roleStkIds(curRole):[]).forEach(function(id){
+          if(seen.has(id)) return; seen.add(id);
+          if(imgById(id)) cnt++;
+        });
+      }catch(e){}
+      return cnt
+        ? '<div class="hint">他现在的表情包库有 '+cnt+' 张，发表情包时从这里抽。</div>'
+        : '<div class="hint">他现在的表情包库是空的，所以他一张也发不出来。去「我的 → 表情包」加几张，他就会用了。</div>';
+    })());
 }
 function setProb(key,v){
   if(himRO()) return;
@@ -6078,7 +7295,7 @@ function bubGuideText(){
 "5. ::before / ::after 装饰、border-image 九宫格气泡、贴纸都支持。",
 "",
 "三、不要这样写",
-"1. 不要改 #msglist / .row / .bwrap 的 display、flex、position、宽高。",
+"1. 不要改 .mlist / .row / .bwrap 的 display、flex、position、宽高。",
 "2. 不要用 position:fixed、100vw / 100vh。",
 "3. 不要给 .bubble 设固定 width，用 max-width 或 fit-content。",
 "4. 一套里左右两侧都要写；只写一侧的话，另一侧会用 .message 的基础样式。",
@@ -6222,6 +7439,30 @@ function applyBg(){
   } else {
     st.backgroundImage=""; st.backgroundSize=""; st.backgroundPosition="";
     st.backgroundRepeat=""; st.backgroundAttachment="";
+  }
+  applyDualBg();
+}
+/* 双向：上面那半是他那边，用他自己的聊天背景（他那张没设就退到角色背景） */
+function applyDualBg(){
+  const top=document.getElementById("dualTop");
+  if(!top) return;
+  if(!(S.dual && S.view==="her" && curRole)){ top.style.backgroundImage=""; return; }
+  const rid=curRole;
+  const h=(S.bgHold||{})["chat:him:"+rid];
+  const r=(S.roles||[]).find(function(x){ return x.id===rid; })||null;
+  let u="";
+  if(h && h.url) u=h.url;
+  else{
+    const lib=(r && Array.isArray(r.bgLib)) ? r.bgLib.filter(Boolean) : [];
+    u=(r && r.bg) || lib[0] || "";
+  }
+  if(u){
+    top.style.backgroundImage='linear-gradient(rgba(255,255,255,.56),rgba(255,255,255,.56)),url("'+u+'")';
+    top.style.backgroundSize="cover, cover";
+    top.style.backgroundPosition="center, center";
+    top.style.backgroundRepeat="no-repeat, no-repeat";
+  } else {
+    top.style.backgroundImage="";
   }
 }
 function bgKeyOf(kind){
@@ -6774,6 +8015,7 @@ function momRow(m){
     '<div class="mmmain"><div class="mmname">'+esc(name)+'</div>'+
       (txt?'<div class="mmtxt'+(hideT?" mg":"")+'">'+esc(txt)+'</div>':'')+
       (pics?'<div class="mmimgs">'+pics+'</div>':'')+
+      (m.shot?'<div class="mmshot">'+shotCardHtml(m.shot, m.rid)+'</div>':'')+
       '<div class="mmfoot"><span>'+momAgo(m.ts)+'</span>'+
         '<span class="mmact">'+
           '<i onclick="momLike(\''+mid+'\')">'+(likedByMe?"取消":"赞")+'</i>'+
@@ -7200,9 +8442,11 @@ function momHimPost(rid, manual){
       }
     }
   }
-  if(!texts.length && !pics.length) return;
+  let shot=null;
+  if(Math.random()<0.22){ try{ shot=makeShot(rid); }catch(e){ shot=null; } }
+  if(!texts.length && !pics.length && !shot) return;
   momList().unshift({id:uid(), rid:rid, from:"him", text:texts.join("\n"),
-    cards:texts.slice(), pics:pics, ts:now(), seed:Math.random(), likes:[], cmts:[]});
+    cards:texts.slice(), pics:pics, shot:shot, ts:now(), seed:Math.random(), likes:[], cmts:[]});
   save();
   const mv=document.getElementById("mvPage");
   if(mv && mv.classList.contains("on")) renderMoments();
@@ -7738,8 +8982,8 @@ function switchTab(t){
 }
 function meAvHtml(){
   const me=S.me||{};
-  if(me.avatar) return '<div class="mini-av" style="background:rgba(255,255,255,.6);overflow:hidden"><img src="'+me.avatar+'" style="width:100%;height:100%;object-fit:cover;display:block"></div>';
-  return '<div class="mini-av" style="background:var(--pri-grad)">'+esc((me.name||"我").slice(0,1))+'</div>';
+  if(me.avatar) return '<div class="mini-av" data-who="her" style="background:rgba(255,255,255,.6);overflow:hidden"><img src="'+me.avatar+'" style="width:100%;height:100%;object-fit:cover;display:block"></div>';
+  return '<div class="mini-av" data-who="her" style="background:var(--pri-grad)">'+esc((me.name||"我").slice(0,1))+'</div>';
 }
 function renderMeCard(){
   const el=document.getElementById("meCard"); if(!el) return;
@@ -7916,6 +9160,7 @@ function bindSplash(){
   save(); renderHome(); refreshMine(); bindSplash(); maybeShowSplash();
   setInterval(sysTick, 9000);
   setInterval(()=>{ try{ pushTick(); herPushTick(); bgRotateTick(); bubbleTick(); renderQuotaTip(); soleTick(); borrowTick(); momTick(); ltTick(); }catch(e){} }, 3000);
+  setInterval(()=>{ try{ renderHisCd(); }catch(e){} }, 500);
   setInterval(()=>{
     if(!revMode()) return;
     try{
