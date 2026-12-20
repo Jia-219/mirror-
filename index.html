@@ -813,6 +813,9 @@ body.rd-off .rdmark{display:none}
 .sp-body p{margin:0 0 10px}
 .sp-body b{color:#2E333A;font-weight:650}
 .sp-k{display:inline-block;font-size:11px;padding:1px 8px;border-radius:7px;background:rgba(93,101,114,.11);color:#5D6572;margin-right:5px}
+.sp-sign{background:rgba(255,255,255,.58);border:1px solid rgba(20,24,30,.055);border-radius:14px;padding:11px 13px;margin:2px 0 12px}
+.sp-sign p{font-size:12.8px;line-height:1.78;margin:0 0 7px}
+.sp-sign p:last-child{margin-bottom:0}
 .sp-warn{background:#FFF4F5;border:1px solid #FFDDE2;color:#B93F56;border-radius:15px;padding:11px 13px;
   font-size:12.5px;line-height:1.72;margin-bottom:14px}
 .sp-h{font-size:12px;font-weight:650;color:#33383F;letter-spacing:.6px;margin:14px 0 6px}
@@ -823,8 +826,10 @@ body.rd-off .rdmark{display:none}
 .sp-btn:active{transform:translateY(1px)}
 .sp-btn[disabled]{opacity:.42;box-shadow:none;cursor:not-allowed}
 .sp-agree{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.6;color:#565D67;margin:2px 2px 11px;cursor:pointer;user-select:none}
-.sp-agree input{width:17px;height:17px;margin:2px 0 0;flex:0 0 auto;accent-color:#4B5361}
-.sp-red{color:#C8323F}
+.sp-agree input{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin:1px 0 0;flex:0 0 auto;border-radius:6px;border:1.6px solid rgba(20,24,30,.30);background:#fff;position:relative;cursor:pointer;transition:background .15s,border-color .15s}
+.sp-agree input:checked{background:#4B5361;border-color:#4B5361}
+.sp-agree input:checked::after{content:"";position:absolute;left:6px;top:2.5px;width:5px;height:10px;border:2.2px solid #fff;border-top:0;border-left:0;transform:rotate(40deg)}
+.sp-body b.sp-red,.sp-agree b.sp-red,.sp-red{color:#C8323F}
 .sp-ver{text-align:center;font-size:10px;color:rgba(20,24,30,.34);margin-top:6px;letter-spacing:.3px}
 .sp-tip{margin-top:9px;text-align:center;font-size:10.5px;color:#9CA2AB;letter-spacing:.3px}
 /* 新手引导：一次性的小卡片，点一下就没了，不常驻 */
@@ -1247,7 +1252,7 @@ body.rd-off .rdmark{display:none}
     <div class="block">
       <div class="item" onclick="resetAll()"><div class="ic" data-ic="reset"></div><div class="tx"><b>重置全部数据</b><span>清空会话、字卡与设置</span></div><div class="ar">›</div></div>
     </div>
-    <div class="hint" style="margin:14px 22px">Mirror 0.3.08 · 2026-12-19<br>所有内容本地存放，不上传。</div>
+    <div class="hint" style="margin:14px 22px">Mirror 0.3.12 · 2026-12-20<br>所有内容本地存放，不上传。</div>
   </div>
 
   <!-- 我的 -->
@@ -1369,34 +1374,35 @@ body.rd-off .rdmark{display:none}
     </div>
     <div class="sp-body">
       <div class="sp-warn"><b class="sp-red">本应用仅限已满 18 周岁的成年人使用。</b><b class="sp-red">禁止未成年人</b>下载、使用或以任何方式访问。若你未满 18 周岁，请立即关闭并退出。</div>
-      <div class="sp-h">两种模式</div>
-      <p><span class="sp-k">正常</span>普通的聊天模式。直接打字发给他就好，不用挑字卡，和常见的角色对话一样。</p>
-      <p><span class="sp-k">反向</span>只有这个模式里才需要挑字卡，主动权全部交给对方：这一轮能发几条、多久回一次、要不要已读不回、能不能自由打字，都由他那一边定。Mirror 的本意，只是想还原一下 mj 那一侧操作起来有多不容易。</p>
-      <div class="sp-h">内容怎么来的</div>
-      <p>本应用<b>没有任何内置 AI</b>。屏幕上出现的每一句话、每一张表情包、每一次送达、撤回和已读不回，都是在自己的字卡库和素材里<b>随机抽取、随机生成</b>的，不代表任何真实的人，也不构成任何事实陈述。可能出现前后矛盾、答非所问或令人不适的内容；请注意辨别，不要当真，也不要拿它去判断现实里的人。</p>
-      <p><b class="sp-red">本应用没有任何内置字卡</b>，也不预置任何角色台词。他能说什么，完全取决于<b>你自己导入的字卡</b>——<b class="sp-red">你不导入字卡，他就不会回复</b>。</p>
-      <div class="sp-h">Mirror 的初衷</div>
-      <p>Mirror 就是镜子的意思：同一个对话，两边看是两副样子，像镜子里外的两个人。</p>
-      <p>反向模式本来就是在模仿那种不由自己说了算的感觉——条数被限、话被撤回、等不到回复，这些都是设计的一部分，不是故障。请理解 Mirror 的初衷，不要因此指责创作者。</p>
+      <div class="sp-h">原创与署名</div>
+      <div class="sp-sign">
+      <p>Mirror 原创作者：小红书 <b>@我要学英语</b>（小红书号 4356852316）。</p>
+      <p><b>情绪字卡</b>功能的原创设计：小红书 <b>@言序</b>（小红书号 1842523578）。</p>
+      <p><b class="sp-red">本站完全免费</b>，不卖课、不卖卡、不卖功能，没有任何付费入口。<b>仅供娱乐</b>，<b class="sp-red">禁止商用</b>：请勿转卖、二次售卖、付费分发或任何形式商业使用，也请不要抹掉作者署名。</p>
+      <p><b class="sp-red">本应用没有任何内置字卡</b>，也不预置任何角色台词：<b class="sp-red">你不导入字卡，他就不会回复</b>。他能说什么，完全取决于你自己导入的字卡。</p>
+      </div>
       <div class="sp-h">使用须知与免责</div>
       <p>· 本应用是<b>个人兴趣作品</b>，按“现状”提供，不承诺一直可用、不出错或不中断，可能随时修改、暂停或下线。</p>
       <p>· 它<b>不代表所有 mj，也不代表任何一种真实的关系模式</b>，<b>不提供</b>心理、情感、医疗、法律或投资建议，<b>不能替代专业帮助</b>。如果你正处于情绪低落、危机之中，或有伤害自己的念头，请立即联系身边可信任的人、当地急救（如 120）或心理援助热线。</p>
       <p>· 是否使用、如何使用，以及由此产生的任何决定与后果，<b>由你自行承担</b>。请不要拿应用里的内容去判断或伤害现实中的任何人。</p>
-      <p>· 应用内<b class="sp-red">没有内置字卡</b>：角色、字卡、表情包等素材全部<b>由你自行创建或导入</b>。他能回什么，只取决于你导入了什么；不导入字卡就不会有回复。请确认你拥有所用素材的使用权，不要导入他人隐私或违法内容。</p>
+      <p>· 应用内<b>不预置任何角色、字卡或表情包</b>，素材全部<b>由你自行创建或导入</b>；请确认你拥有所用素材的使用权，不要导入他人隐私或违法内容。</p>
       <p>· 应用内的角色与对话<b>均为虚构</b>，不影射、不评价任何真实人物，与现实中任何人无关。</p>
       <p>· 所有数据只保存在<b>本机浏览器</b>，不上传服务器；清除缓存、更换设备或卸载都会丢失，本站不做备份与找回承诺。</p>
       <p>· 使用过程中如感到不适，请立即停止使用。本声明可能更新，更新后继续使用即视为接受。</p>
-      <div class="sp-h">原创与署名</div>
-      <p>Mirror 原创作者：小红书 <b>@我要学英语</b>（小红书号 4356852316）。</p>
-      <p><b>情绪字卡</b>功能的原创设计：小红书 <b>@言序</b>（小红书号 1842523578）。</p>
-      <p><b>本站完全免费</b>：不卖课、不卖卡、不卖功能，没有任何付费解锁或充值入口，所有内容都只在这里免费使用。<b>仅供娱乐</b>。</p>
-      <p><b class="sp-red">禁止商用</b>。请勿转卖、二次售卖、付费分发或任何形式商业使用，也请不要抹掉作者署名。</p>
+      <div class="sp-h">两种模式</div>
+      <p><span class="sp-k">正常</span>普通的聊天模式。直接打字发给他就好，不用挑字卡，和常见的角色对话一样。</p>
+      <p><span class="sp-k">反向</span>只有这个模式里才需要挑字卡，主动权全部交给对方：这一轮能发几条、多久回一次、要不要已读不回、能不能自由打字，都由他那一边定。Mirror 的本意，只是想还原一下 mj 那一侧操作起来有多不容易。</p>
+      <div class="sp-h">内容怎么来的</div>
+      <p>本应用<b>没有任何内置 AI</b>。屏幕上出现的每一句话、每一张表情包、每一次送达、撤回和已读不回，都是在你的字卡库和素材里<b>随机抽取、随机生成</b>的，不代表任何真实的人，也不构成任何事实陈述。可能出现前后矛盾、答非所问或令人不适的内容；请注意辨别，不要当真，也不要拿它去判断现实里的人。</p>
+      <div class="sp-h">Mirror 的初衷</div>
+      <p>Mirror 就是镜子的意思：同一个对话，两边看是两副样子，像镜子里外的两个人。</p>
+      <p>反向模式本来就是在模仿那种不由自己说了算的感觉——条数被限、话被撤回、等不到回复，这些都是设计的一部分，不是故障。请理解 Mirror 的初衷，不要因此指责创作者。</p>
     </div>
     <div class="sp-foot">
       <label class="sp-agree" id="spAgreeWrap"><input type="checkbox" id="spAgree"><span>我确认<b class="sp-red">已满 18 周岁</b>，并已阅读、同意以上全部内容</span></label>
       <button type="button" class="sp-btn" id="spBtn" disabled>我已满 18 周岁，进入 Mirror</button>
       <div class="sp-tip">需先勾选上方确认，才能进入</div>
-      <div class="sp-ver">v0.3.08 · 2026-12-19</div>
+      <div class="sp-ver">v0.3.12 · 2026-12-20</div>
     </div>
   </div>
 </div>
@@ -5086,7 +5092,7 @@ function renderOne(m, view){
     const sav = srole.avatar
       ? '<div class="mini-av" data-who="him" style="background:rgba(255,255,255,.6);overflow:hidden"><img src="'+srole.avatar+'" style="width:100%;height:100%;object-fit:cover;display:block"></div>'
       : '<div class="mini-av" data-who="him" style="background:var(--pri-grad)">'+esc((srole.name||"他").slice(0,1))+'</div>';
-    return '<div class="row shotrow '+(right?"right":"left")+'"><div class="bwrap shotcol">'+shotCardHtml(m.shot, curRole)+'</div>'+sav+'</div>';
+    return '<div class="row shotrow '+(right?"right":"left")+'">'+sav+'<div class="bwrap shotcol">'+shotCardHtml(m.shot, curRole)+'</div></div>';
   }
   if(m.type==="pat"||m.type==="hispat"){
     const dd=m.dec||patDec();
